@@ -1,0 +1,2995 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>外勤项目制考勤打卡系统 Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #333; }
+        
+        .header { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 20px; font-weight: 600; }
+        .header .role-badge { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 13px; }
+        
+        .nav-tabs { display: flex; background: white; border-bottom: 1px solid #e5e7eb; }
+        .nav-tab { padding: 12px 24px; cursor: pointer; font-size: 14px; color: #666; border-bottom: 2px solid transparent; transition: all 0.2s; }
+        .nav-tab.active { color: #3b82f6; border-bottom-color: #3b82f6; font-weight: 500; }
+        .nav-tab:hover { background: #f9fafb; }
+        
+        .container { padding: 20px; max-width: 1400px; margin: 0 auto; }
+        
+        .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .card-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #1f2937; }
+        
+        .btn { padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; transition: all 0.2s; }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-success:hover { background: #059669; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-warning:hover { background: #d97706; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-outline { background: white; color: #3b82f6; border: 1px solid #3b82f6; }
+        .btn-outline:hover { background: #eff6ff; }
+        
+        .grid { display: grid; gap: 16px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        
+        .stat-card { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .stat-card .num { font-size: 32px; font-weight: 700; color: #3b82f6; }
+        .stat-card .label { font-size: 14px; color: #666; margin-top: 4px; }
+        .stat-card.success .num { color: #10b981; }
+        .stat-card.warning .num { color: #f59e0b; }
+        .stat-card.danger .num { color: #ef4444; }
+        
+        .checkin-area { background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 16px; padding: 40px; color: white; text-align: center; }
+        .checkin-btn { width: 120px; height: 120px; border-radius: 50%; background: white; color: #10b981; font-size: 16px; font-weight: 600; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: transform 0.2s; }
+        .checkin-btn:hover { transform: scale(1.05); }
+        .checkin-btn:active { transform: scale(0.95); }
+        .checkin-status { margin-top: 16px; font-size: 14px; opacity: 0.9; }
+        .offline-badge { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 12px; margin-top: 8px; display: inline-block; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #f3f4f6; }
+        th { background: #f9fafb; font-weight: 600; color: #374151; }
+        tr:hover { background: #f9fafb; }
+        
+        .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .tag-regular { background: #dbeafe; color: #1d4ed8; }
+        .tag-dispatch { background: #fef3c7; color: #d97706; }
+        .tag-outsource { background: #fce7f3; color: #be185d; }
+        .tag-normal { background: #d1fae5; color: #059669; }
+        .tag-late { background: #fee2e2; color: #dc2626; }
+        .tag-absent { background: #f3f4f6; color: #6b7280; }
+        
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; color: #374151; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: border-color 0.2s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #3b82f6; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; border-radius: 12px; padding: 24px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; }
+        .modal h3 { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+        
+        .badge-success { background: #10b981; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+        .badge-warning { background: #f59e0b; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+        .badge-danger { background: #ef4444; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+        
+        .nav-vertical { display: flex; gap: 16px; }
+        .nav-vertical .nav-tab { flex-direction: column; padding: 12px; border-bottom: none; border-left: 3px solid transparent; }
+        .nav-vertical .nav-tab.active { border-left-color: #3b82f6; background: #eff6ff; }
+        
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+        
+        .pagination { display: flex; justify-content: center; gap: 4px; margin-top: 16px; }
+        .pagination button { padding: 6px 12px; border: 1px solid #d1d5db; border-radius: 4px; background: white; cursor: pointer; }
+        .pagination button.active { background: #3b82f6; color: white; border-color: #3b82f6; }
+        
+        .filter-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+        .filter-bar select, .filter-bar input { padding: 6px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+        
+        .shift-card { background: #f9fafb; border-radius: 8px; padding: 12px; margin-bottom: 8px; }
+        .shift-card .shift-name { font-weight: 600; }
+        .shift-card .shift-time { color: #666; font-size: 13px; }
+        
+        .user-selector { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px; background: white; }
+        .user-selector:hover { border-color: #3b82f6; }
+        .user-selector.active { border-color: #3b82f6; }
+        .selector-placeholder { color: #9ca3af; font-size: 14px; }
+        .selector-tags { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+        .selector-tag { background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 4px; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+        .selector-tag .remove { cursor: pointer; font-weight: bold; }
+        .selector-arrow { color: #9ca3af; font-size: 12px; }
+        
+        .user-selector-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .user-selector-modal.active { display: flex; }
+        .user-selector-modal .modal { width: 90%; max-width: 700px; }
+        .user-selector-modal .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .user-selector-modal .modal-header h3 { margin: 0; }
+        .user-selector-modal .search-input { margin-bottom: 16px; }
+        .user-selector-modal .user-list { max-height: 400px; overflow-y: auto; }
+        .user-selector-modal .user-item { padding: 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+        .user-selector-modal .user-item:hover { background: #f3f4f6; }
+        .user-selector-modal .user-item.selected { background: #eff6ff; }
+        .user-selector-modal .user-item input[type="checkbox"] { width: 18px; height: 18px; }
+        .user-selector-modal .user-info { flex: 1; }
+        .user-selector-modal .user-info .name { font-weight: 500; }
+        .user-selector-modal .user-info .detail { font-size: 12px; color: #6b7280; }
+        .user-selector-modal .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+        
+        .project-card { background: white; border-radius: 8px; padding: 16px; border: 1px solid #e5e7eb; }
+        .project-card .project-name { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+        .project-card .project-meta { color: #666; font-size: 13px; margin-bottom: 12px; }
+        .project-card .project-members { display: flex; flex-wrap: wrap; gap: 4px; }
+        
+        .member-tag { background: #eff6ff; color: #1d4ed8; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+        
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .nav-tabs { overflow-x: auto; }
+            .header h1 { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>外勤项目制考勤系统</h1>
+        <div>
+            <span class="role-badge" id="current-role">员工端</span>
+            <select id="role-switch" style="margin-left: 12px; padding: 4px 8px; border-radius: 4px; border: none; background: rgba(255,255,255,0.2); color: white; font-size: 13px;">
+                <option value="employee">员工端</option>
+                <option value="dept_admin">部门管理员</option>
+                <option value="hr">人事总后台</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="nav-tabs" id="nav-tabs">
+        <div class="nav-tab active" onclick="switchTab('home', event)">首页打卡</div>
+        <div class="nav-tab" onclick="switchTab('records', event)">考勤记录</div>
+        <div class="nav-tab" onclick="switchTab('leave', event)">请假申请</div>
+        <div class="nav-tab" id="tab-leave-approval" onclick="switchTab('leave-approval', event)">请假审批</div>
+        <div class="nav-tab" onclick="switchTab('business-trip', event)">出差申请</div>
+        <div class="nav-tab" id="tab-schedule" onclick="switchTab('schedule', event)">排班日历</div>
+        <div class="nav-tab" id="tab-projects" onclick="switchTab('projects', event)">项目管理</div>
+        <div class="nav-tab" onclick="switchTab('personnel', event)">人员管理</div>
+        <div class="nav-tab" onclick="switchTab('reports', event)">报表导出</div>
+    </div>
+
+    <div class="container">
+        <div id="view-home" class="view-section active">
+            <div class="grid grid-4" style="margin-bottom: 20px;">
+                <div class="stat-card">
+                    <div class="num">22</div>
+                    <div class="label">本月出勤天数</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="num">18</div>
+                    <div class="label">正常打卡</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="num">2</div>
+                    <div class="label">迟到</div>
+                </div>
+                <div class="stat-card">
+                    <div class="num">0</div>
+                    <div class="label">缺勤</div>
+                </div>
+            </div>
+            
+            <div class="checkin-area">
+                <div style="font-size: 24px; font-weight: 600; margin-bottom: 8px;">今日打卡</div>
+                <div style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">当前项目：上海驻点项目 | 地点：上海市浦东新区</div>
+                <div style="font-size: 13px; color: #3b82f6; margin-bottom: 24px; font-weight: 500;" id="current-rule-info">当前规则：总部职能固定班（固定规则）</div>
+                <button class="checkin-btn" onclick="handleCheckIn()">立即打卡</button>
+                <div class="checkin-status" id="checkin-status">上次打卡：08:32 正常</div>
+                <div class="offline-badge" id="offline-badge" style="display: none;">离线模式 · 数据已缓存</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">今日排班 / 规则</div>
+                <div class="shift-card" id="today-shift-card">
+                    <div class="shift-name" id="today-shift-name">白班（A班）</div>
+                    <div class="shift-time" id="today-shift-time">08:00 - 17:00 | 迟到阈值：15分钟</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">待同步记录</div>
+                <table>
+                    <thead>
+                        <tr><th>时间</th><th>状态</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="offline-records">
+                        <tr><td colspan="3" style="text-align: center; color: #999;">暂无离线记录</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="view-records" class="view-section">
+            <div class="filter-bar">
+                <input type="text" id="record-name" placeholder="搜索姓名" style="width: 120px;">
+                <select id="record-dept">
+                    <option value="all">全部部门</option>
+                    <option value="研发部">研发部</option>
+                    <option value="销售部">销售部</option>
+                    <option value="售后部">售后部</option>
+                </select>
+                <input type="date" id="record-date" value="2026-07-09" style="width: 140px;">
+                <select id="record-status">
+                    <option value="all">全部状态</option>
+                    <option value="normal">正常</option>
+                    <option value="late">迟到</option>
+                    <option value="absent">缺勤</option>
+                </select>
+                <button class="btn btn-primary" onclick="filterRecords()">查询</button>
+                <button class="btn btn-success" onclick="showAddRecordModal()" id="btn-add-record" style="display: none;">手动录入</button>
+                <button class="btn btn-outline" onclick="exportRecords()" id="btn-export-record" style="display: none;">导出</button>
+            </div>
+            <div class="card">
+                <div class="card-title">考勤记录</div>
+                <table>
+                    <thead>
+                        <tr><th>姓名</th><th>所属部门</th><th>工位</th><th>日期</th><th>上班时间</th><th>下班时间</th><th>状态</th><th>打卡地点</th><th>来源</th></tr>
+                    </thead>
+                    <tbody id="records-table">
+                    </tbody>
+                </table>
+                <div class="pagination">
+                    <button onclick="changePage(1)">1</button>
+                    <button onclick="changePage(2)">2</button>
+                    <button onclick="changePage(3)">3</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-business-trip" class="view-section">
+            <div class="card">
+                <div class="card-title">出差申请</div>
+                <div class="form-group">
+                    <label>出差项目</label>
+                    <select id="trip-project">
+                        <option value="1">上海驻点项目</option>
+                        <option value="2">北京研发项目</option>
+                        <option value="3">广州分厂临时项目</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>考勤地点</label>
+                    <select id="trip-location">
+                        <option value="1">上海浦东新区（GPS打卡）</option>
+                        <option value="2">北京中关村（WiFi打卡）</option>
+                        <option value="3">广州分厂（考勤机打卡）</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>开始日期</label>
+                    <input type="date" id="trip-start">
+                </div>
+                <div class="form-group">
+                    <label>结束日期</label>
+                    <input type="date" id="trip-end">
+                </div>
+                <div class="form-group">
+                    <label>出差事由</label>
+                    <textarea id="trip-reason" rows="3"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="submitTrip()">提交申请</button>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">我的出差记录</div>
+                <table>
+                    <thead>
+                        <tr><th>项目</th><th>地点</th><th>时间</th><th>状态</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="trip-history">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="view-leave" class="view-section">
+            <div id="leave-apply-section">
+                <div class="card">
+                    <div class="card-title">请假申请</div>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label>请假类型 <span style="color: #dc2626;">*</span></label>
+                            <select id="leave-type">
+                                <option value="personal">事假</option>
+                                <option value="sick">病假</option>
+                                <option value="annual">年假</option>
+                                <option value="marriage">婚假</option>
+                                <option value="maternity">产假</option>
+                                <option value="bereavement">丧假</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>请假天数 <span style="color: #dc2626;">*</span></label>
+                            <input type="number" id="leave-days" value="1" min="0.5" step="0.5" onchange="calcLeaveDays()">
+                        </div>
+                        <div class="form-group">
+                            <label>开始日期 <span style="color: #dc2626;">*</span></label>
+                            <input type="date" id="leave-start-date" onchange="calcLeaveDays()">
+                        </div>
+                        <div class="form-group">
+                            <label>开始时间</label>
+                            <select id="leave-start-time" onchange="calcLeaveDays()">
+                                <option value="am">上午</option>
+                                <option value="pm">下午</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>结束日期 <span style="color: #dc2626;">*</span></label>
+                            <input type="date" id="leave-end-date" onchange="calcLeaveDays()">
+                        </div>
+                        <div class="form-group">
+                            <label>结束时间</label>
+                            <select id="leave-end-time" onchange="calcLeaveDays()">
+                                <option value="pm">下午</option>
+                                <option value="am">上午</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>请假事由 <span style="color: #dc2626;">*</span></label>
+                        <textarea id="leave-reason" rows="3" placeholder="请详细说明请假原因..."></textarea>
+                    </div>
+                    <div class="form-group" id="leave-approver-group">
+                        <label>审批人</label>
+                        <select id="leave-approver">
+                            <option value="1">部门主管 - 李经理</option>
+                            <option value="2">HR - 王主管</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="submitLeave()">提交申请</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" id="leave-record-title">我的请假记录</div>
+                <div class="filter-bar">
+                    <select id="leave-record-status">
+                        <option value="all">全部状态</option>
+                        <option value="pending">审批中</option>
+                        <option value="approved">已通过</option>
+                        <option value="rejected">已拒绝</option>
+                    </select>
+                    <select id="leave-record-type">
+                        <option value="all">全部类型</option>
+                        <option value="personal">事假</option>
+                        <option value="sick">病假</option>
+                        <option value="annual">年假</option>
+                        <option value="marriage">婚假</option>
+                        <option value="maternity">产假</option>
+                        <option value="bereavement">丧假</option>
+                        <option value="other">其他</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="filterLeaveRecords()">查询</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>请假类型</th><th>开始时间</th><th>结束时间</th><th>天数</th><th>事由</th><th>状态</th><th>审批人</th><th>审批意见</th></tr>
+                    </thead>
+                    <tbody id="leave-record-table">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="view-leave-approval" class="view-section">
+            <div class="card">
+                <div class="card-title">待审批请假</div>
+                <div class="filter-bar">
+                    <select id="leave-approval-status">
+                        <option value="pending">待审批</option>
+                        <option value="all">全部</option>
+                        <option value="approved">已通过</option>
+                        <option value="rejected">已拒绝</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="filterLeaveApprovals()">查询</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>申请人</th><th>部门</th><th>请假类型</th><th>时间</th><th>天数</th><th>状态</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="leave-approval-table">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="view-schedule" class="view-section">
+            <div id="schedule-view">
+                <div class="card">
+                    <div class="card-title">本月排班</div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+                        <div class="shift-card" style="flex: 1; min-width: 200px;">
+                            <div class="shift-name">白班（A班）</div>
+                            <div class="shift-time">08:00 - 17:00</div>
+                            <div style="color: #3b82f6; font-size: 12px; margin-top: 4px;">7月1-15日</div>
+                        </div>
+                        <div class="shift-card" style="flex: 1; min-width: 200px;">
+                            <div class="shift-name">夜班（B班）</div>
+                            <div class="shift-time">19:00 - 07:00</div>
+                            <div style="color: #f59e0b; font-size: 12px; margin-top: 4px;">7月16-31日</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline" onclick="applySwap()">申请换班</button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">排班模板</div>
+                    <div class="grid grid-3">
+                        <div class="shift-card">
+                            <div class="shift-name">两班倒-白班</div>
+                            <div class="shift-time">08:00 - 17:00</div>
+                        </div>
+                        <div class="shift-card">
+                            <div class="shift-name">两班倒-夜班</div>
+                            <div class="shift-time">19:00 - 07:00</div>
+                        </div>
+                        <div class="shift-card">
+                            <div class="shift-name">三班倒-早班</div>
+                            <div class="shift-time">06:00 - 14:00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">换班记录</div>
+                    <table>
+                        <thead>
+                            <tr><th>换班日期</th><th>原班次</th><th>目标班次</th><th>状态</th><th>事由</th></tr>
+                        </thead>
+                        <tbody id="swap-list">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="rule-view" style="display: none;">
+                <div class="card">
+                    <div class="card-title">考勤规则配置</div>
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: flex; gap: 16px; margin-bottom: 16px;">
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="radio" name="rule-type" value="fixed" checked onchange="switchRuleType('fixed')">
+                                <span>固定规则</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="radio" name="rule-type" value="scheduled" onchange="switchRuleType('scheduled')">
+                                <span>排班规则</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="radio" name="rule-type" value="free" onchange="switchRuleType('free')">
+                                <span>自由规则</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="rule-fixed">
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label>规则名称 <span style="color: #dc2626;">*</span></label>
+                                <input type="text" id="fixed-rule-name" placeholder="请输入规则名称" value="总部职能固定班">
+                            </div>
+                            <div class="form-group">
+                                <label>考勤方式 <span style="color: #dc2626;">*</span></label>
+                                <select id="fixed-checkin-method" onchange="toggleLocationFields()">
+                                    <option value="gps">GPS考勤</option>
+                                    <option value="machine">考勤机考勤</option>
+                                    <option value="bluetooth">无感考勤</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="fixed-location-group">
+                                <label>地理位置（GPS考勤时必填）</label>
+                                <input type="text" id="fixed-location" placeholder="如：上海市浦东新区" value="上海市浦东新区">
+                            </div>
+                            <div class="form-group" id="fixed-location-radius-group">
+                                <label>围栏半径（米）</label>
+                                <input type="number" id="fixed-location-radius" value="200" min="50" max="1000">
+                            </div>
+                            <div class="form-group" id="fixed-device-group" style="display: none;">
+                                <label>添加设备</label>
+                                <div id="device-select-box" onclick="openDeviceSelectorModal()" style="border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; cursor: pointer; background: white; min-height: 44px;">
+                                    <div id="device-selected-text" style="color: #9ca3af; font-size: 14px;">点击选择设备</div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>上班时间</label>
+                                <input type="time" id="fixed-start-time" value="09:00">
+                            </div>
+                            <div class="form-group">
+                                <label>下班时间</label>
+                                <input type="time" id="fixed-end-time" value="18:00">
+                            </div>
+                            <div class="form-group">
+                                <label>迟到阈值（分钟）</label>
+                                <input type="number" id="fixed-late-threshold" value="15" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>早退阈值（分钟）</label>
+                                <input type="number" id="fixed-early-threshold" value="15" min="0">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>工作日</label>
+                            <div style="display: flex; gap: 12px;">
+                                <label><input type="checkbox" checked> 周一</label>
+                                <label><input type="checkbox" checked> 周二</label>
+                                <label><input type="checkbox" checked> 周三</label>
+                                <label><input type="checkbox" checked> 周四</label>
+                                <label><input type="checkbox" checked> 周五</label>
+                                <label><input type="checkbox"> 周六</label>
+                                <label><input type="checkbox"> 周日</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>考勤对象 <span style="color: #dc2626;">*</span></label>
+                            <div class="user-selector" onclick="openUserSelector('target')">
+                                <div class="selector-placeholder" id="target-placeholder">点击选择人员</div>
+                                <div class="selector-tags" id="target-tags"></div>
+                                <div class="selector-arrow">▼</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>白名单（免打卡人员）</label>
+                            <div class="user-selector" onclick="openUserSelector('whitelist')">
+                                <div class="selector-placeholder" id="whitelist-placeholder">点击选择人员</div>
+                                <div class="selector-tags" id="whitelist-tags"></div>
+                                <div class="selector-arrow">▼</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>考勤异常通知人员</label>
+                            <div class="user-selector" onclick="openUserSelector('notify')">
+                                <div class="selector-placeholder" id="notify-placeholder">点击选择人员</div>
+                                <div class="selector-tags" id="notify-tags"></div>
+                                <div class="selector-arrow">▼</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="rule-scheduled" style="display: none;">
+                        <div class="form-group">
+                            <label>排班模板</label>
+                            <select id="scheduled-template">
+                                <option value="two-shift">两班倒（白班/夜班）</option>
+                                <option value="three-shift">三班倒（早/中/晚）</option>
+                                <option value="custom">自定义排班</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>迟到阈值（分钟）</label>
+                            <input type="number" id="scheduled-late-threshold" value="15" min="0">
+                        </div>
+                        <div class="shift-card" style="margin-top: 12px;">
+                            <div style="font-size: 13px; color: #666;">当前生效排班：白班 08:00-17:00（7月1-15日）→ 夜班 19:00-07:00（7月16-31日）</div>
+                        </div>
+                    </div>
+
+                    <div id="rule-free" style="display: none;">
+                        <div class="form-group">
+                            <label>每日打卡要求</label>
+                            <select id="free-requirement">
+                                <option value="once">每日只需打卡1次</option>
+                                <option value="twice">需打卡2次（上/下班）</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>有效打卡时间段</label>
+                            <div style="display: flex; gap: 12px; align-items: center;">
+                                <input type="time" id="free-start" value="06:00">
+                                <span>至</span>
+                                <input type="time" id="free-end" value="23:00">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>最短工作时长（小时）</label>
+                            <input type="number" id="free-min-hours" value="8" min="0" step="0.5">
+                        </div>
+                        <div class="shift-card" style="margin-top: 12px; background: #fef3c7;">
+                            <div style="font-size: 13px; color: #92400e;">
+                                ⚠️ 自由规则下不判定迟到/早退，仅记录打卡时间和计算工作时长
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="saveRule()">保存规则</button>
+                        <button class="btn btn-outline" style="margin-left: 8px;" onclick="resetRule()">重置</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">规则列表</div>
+                    <table>
+                        <thead>
+                            <tr><th>规则名称</th><th>类型</th><th>时间设置</th><th>考勤方式</th><th>适用范围</th><th>状态</th><th>操作</th></tr>
+                        </thead>
+                        <tbody id="rule-list">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-projects" class="view-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 16px; font-weight: 600;" id="projects-title">项目列表</h3>
+                <button class="btn btn-primary" id="new-project-btn" onclick="openProjectModal()">新建项目</button>
+            </div>
+            <div class="grid grid-3" id="project-list">
+            </div>
+        </div>
+
+        <div id="view-personnel" class="view-section">
+            <div class="filter-bar">
+                <select id="personnel-type">
+                    <option value="all">全部类型</option>
+                    <option value="regular">正式员工</option>
+                    <option value="dispatch">劳务派遣</option>
+                    <option value="outsource">外包</option>
+                </select>
+                <select id="personnel-dept">
+                    <option value="all">全部部门</option>
+                    <option value="1">研发部</option>
+                    <option value="2">销售部</option>
+                    <option value="3">售后部</option>
+                </select>
+                <button class="btn btn-primary" onclick="filterPersonnel()">查询</button>
+                <button class="btn btn-success" onclick="openAddPersonnelModal()">添加人员</button>
+            </div>
+            <div class="card">
+                <div class="card-title">人员列表</div>
+                <table>
+                    <thead>
+                        <tr><th>工号</th><th>姓名</th><th>部门</th><th>类型</th><th>状态</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="personnel-table">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="view-reports" class="view-section">
+            <div class="card">
+                <div class="card-title">报表导出</div>
+                <div class="form-group">
+                    <label>导出类型</label>
+                    <select id="report-type">
+                        <option value="leave-summary">员工请假汇总表</option>
+                        <option value="leave-detail">员工请假明细表</option>
+                        <option value="attendance-month">员工出勤情况月度报表</option>
+                        <option value="attendance-year">员工出勤情况年度汇总表</option>
+                        <option value="group-attendance">工作组考勤表</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>月份</label>
+                    <input type="month" id="report-month" value="2026-07">
+                </div>
+                <div class="form-group">
+                    <label>部门</label>
+                    <select id="report-dept">
+                        <option value="all">全公司</option>
+                        <option value="1">研发部</option>
+                        <option value="2">销售部</option>
+                        <option value="3">售后部</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="font-size: 14px; font-weight: 500; margin-right: 12px;">
+                        <input type="checkbox" id="report-filter-outsource" checked> 过滤劳务派遣/外包
+                    </label>
+                </div>
+                <button class="btn btn-primary" onclick="exportReport()">导出Excel</button>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">报表预览</div>
+                <table>
+                    <thead id="report-preview-header">
+                        <tr><th>序号</th><th>姓名</th><th>职工编号</th><th>职位名称</th><th>请假类别</th><th>时间</th><th>天数</th></tr>
+                    </thead>
+                    <tbody id="report-preview">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-project">
+        <div class="modal">
+            <h3>新建项目</h3>
+            <div class="form-group">
+                <label>项目名称</label>
+                <input type="text" id="modal-project-name">
+            </div>
+            <div class="form-group">
+                <label>项目编码</label>
+                <input type="text" id="modal-project-code">
+            </div>
+            <div class="form-group">
+                <label>打卡地点</label>
+                <input type="text" id="modal-project-location" placeholder="如：上海市浦东新区">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('modal-project')">取消</button>
+                <button class="btn btn-primary" onclick="createProject()">创建</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-personnel">
+        <div class="modal">
+            <h3>添加人员</h3>
+            <div class="form-group">
+                <label>工号</label>
+                <input type="text" id="modal-personnel-no">
+            </div>
+            <div class="form-group">
+                <label>姓名</label>
+                <input type="text" id="modal-personnel-name">
+            </div>
+            <div class="form-group">
+                <label>部门</label>
+                <select id="modal-personnel-dept">
+                    <option value="1">研发部</option>
+                    <option value="2">销售部</option>
+                    <option value="3">售后部</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>人员类型</label>
+                <select id="modal-personnel-type">
+                    <option value="regular">正式员工</option>
+                    <option value="dispatch">劳务派遣</option>
+                    <option value="outsource">外包</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('modal-personnel')">取消</button>
+                <button class="btn btn-primary" onclick="addPersonnel()">添加</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-add-record">
+        <div class="modal">
+            <h3>手动录入考勤记录</h3>
+            <div class="form-group">
+                <label>员工</label>
+                <select id="record-employee"></select>
+            </div>
+            <div class="form-group">
+                <label>日期</label>
+                <input type="date" id="record-add-date">
+            </div>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label>上班时间</label>
+                    <input type="time" id="record-add-checkin">
+                </div>
+                <div class="form-group">
+                    <label>下班时间</label>
+                    <input type="time" id="record-add-checkout">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>打卡地点</label>
+                <input type="text" id="record-add-location" placeholder="如：上海浦东新区">
+            </div>
+            <div class="form-group">
+                <label>来源</label>
+                <select id="record-add-source">
+                    <option value="手动录入">手动录入</option>
+                    <option value="GPS">GPS</option>
+                    <option value="考勤机">考勤机</option>
+                    <option value="WiFi打卡">WiFi打卡</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('modal-add-record')">取消</button>
+                <button class="btn btn-primary" onclick="addManualRecord()">确认添加</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-checkin">
+        <div class="modal">
+            <h3>打卡成功</h3>
+            <div style="text-align: center; padding: 20px;">
+                <div style="font-size: 48px; margin-bottom: 16px;">✓</div>
+                <div id="checkin-time" style="font-size: 18px; font-weight: 600;"></div>
+                <div id="checkin-location" style="font-size: 14px; color: #666; margin-top: 8px;"></div>
+                <div id="checkin-status-detail" style="font-size: 14px; margin-top: 8px;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeModal('modal-checkin')">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="user-selector-modal" id="user-selector-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>选择人员</h3>
+                <button class="btn btn-outline" onclick="closeUserSelector()">关闭</button>
+            </div>
+            <div class="search-input">
+                <input type="text" id="user-search" placeholder="搜索姓名或工号..." onkeyup="searchUsers()">
+            </div>
+            <div class="user-list" id="user-list">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeUserSelector()">取消</button>
+                <button class="btn btn-primary" onclick="confirmUserSelection()">确认选择</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="device-modal">
+        <div class="modal" style="max-width: 700px;">
+            <h3>选择设备</h3>
+            <div style="margin-bottom: 16px;">
+                <input type="text" id="dev-search-input" placeholder="搜索设备名称或位置..." style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px;" oninput="filterDeviceList()">
+            </div>
+            <div id="dev-list-container" style="max-height: 350px; overflow-y: auto;">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeDeviceModal()">取消</button>
+                <button class="btn btn-primary" onclick="confirmDeviceModal()">确认选择</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="leave-approval-modal">
+        <div class="modal">
+            <h3>请假审批</h3>
+            <div id="leave-approval-detail">
+                <div class="form-group">
+                    <label>申请人</label>
+                    <input type="text" id="approval-applicant" readonly style="background: #f9fafb;">
+                </div>
+                <div class="form-group">
+                    <label>部门</label>
+                    <input type="text" id="approval-dept" readonly style="background: #f9fafb;">
+                </div>
+                <div class="form-group">
+                    <label>请假类型</label>
+                    <input type="text" id="approval-type" readonly style="background: #f9fafb;">
+                </div>
+                <div class="form-group">
+                    <label>请假时间</label>
+                    <input type="text" id="approval-time" readonly style="background: #f9fafb;">
+                </div>
+                <div class="form-group">
+                    <label>请假天数</label>
+                    <input type="text" id="approval-days" readonly style="background: #f9fafb;">
+                </div>
+                <div class="form-group">
+                    <label>请假事由</label>
+                    <textarea id="approval-reason" readonly rows="3" style="background: #f9fafb;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>审批意见</label>
+                    <textarea id="approval-comment" rows="3" placeholder="请输入审批意见..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeLeaveApprovalModal()">取消</button>
+                <button class="btn btn-danger" onclick="rejectLeave()">拒绝</button>
+                <button class="btn btn-success" onclick="approveLeave()">通过</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const employeeWorkstations = {
+            'EMP001': 'A座3楼-301',
+            'EMP002': 'A座2楼-205',
+            'EMP003': 'B座1楼-102',
+            'DIS001': 'B座1楼-103',
+            'DIS002': 'B座1楼-104',
+            'OUT001': 'A座3楼-302',
+            'OUT002': 'A座3楼-303',
+            'EMP004': 'A座2楼-206',
+        };
+
+        const mockRecords = [
+            { empNo: 'EMP001', name: '张三', dept: '研发部', workstation: 'A座3楼-301', date: '2026-07-09', checkin: '08:32', checkout: '17:05', status: 'normal', location: '上海浦东新区', source: 'GPS' },
+            { empNo: 'EMP002', name: '李四', dept: '销售部', workstation: 'A座2楼-205', date: '2026-07-09', checkin: '08:45', checkout: '17:30', status: 'normal', location: '上海浦东新区', source: '考勤机' },
+            { empNo: 'EMP003', name: '王五', dept: '售后部', workstation: 'B座1楼-102', date: '2026-07-09', checkin: '09:02', checkout: '18:00', status: 'late', location: '广州分厂', source: 'GPS' },
+            { empNo: 'EMP001', name: '张三', dept: '研发部', workstation: 'A座3楼-301', date: '2026-07-08', checkin: '08:48', checkout: '17:10', status: 'late', location: '上海浦东新区', source: 'GPS' },
+            { empNo: 'EMP002', name: '李四', dept: '销售部', workstation: 'A座2楼-205', date: '2026-07-08', checkin: '08:30', checkout: '17:05', status: 'normal', location: '上海浦东新区', source: '考勤机' },
+            { empNo: 'EMP004', name: '郑十', dept: '销售部', workstation: 'A座2楼-206', date: '2026-07-08', checkin: '08:25', checkout: '17:00', status: 'normal', location: '北京中关村', source: 'WiFi打卡' },
+            { empNo: 'EMP001', name: '张三', dept: '研发部', workstation: 'A座3楼-301', date: '2026-07-07', checkin: '08:25', checkout: '17:00', status: 'normal', location: '上海浦东新区', source: 'GPS' },
+            { empNo: 'DIS001', name: '赵六', dept: '售后部', workstation: 'B座1楼-103', date: '2026-07-07', checkin: '08:30', checkout: '17:30', status: 'normal', location: '广州分厂', source: '考勤机' },
+            { empNo: 'EMP002', name: '李四', dept: '销售部', workstation: 'A座2楼-205', date: '2026-07-07', checkin: '', checkout: '', status: 'absent', location: '-', source: '-' },
+            { empNo: 'EMP001', name: '张三', dept: '研发部', workstation: 'A座3楼-301', date: '2026-07-06', checkin: '08:30', checkout: '17:05', status: 'normal', location: '上海浦东新区', source: '考勤机' },
+            { empNo: 'OUT001', name: '周八', dept: '研发部', workstation: 'A座3楼-302', date: '2026-07-06', checkin: '08:35', checkout: '17:10', status: 'normal', location: '上海浦东新区', source: 'GPS' },
+            { empNo: 'EMP003', name: '王五', dept: '售后部', workstation: 'B座1楼-102', date: '2026-07-06', checkin: '08:20', checkout: '17:45', status: 'normal', location: '广州分厂', source: 'GPS' },
+            { empNo: 'EMP001', name: '张三', dept: '研发部', workstation: 'A座3楼-301', date: '2026-07-05', checkin: '08:15', checkout: '17:12', status: 'normal', location: '上海浦东新区', source: 'GPS' },
+            { empNo: 'EMP004', name: '郑十', dept: '销售部', workstation: 'A座2楼-206', date: '2026-07-05', checkin: '08:55', checkout: '17:20', status: 'late', location: '北京中关村', source: 'WiFi打卡' },
+            { empNo: 'DIS002', name: '孙七', dept: '售后部', workstation: 'B座1楼-104', date: '2026-07-05', checkin: '08:30', checkout: '17:00', status: 'normal', location: '广州分厂', source: '考勤机' },
+            { empNo: 'EMP001', name: '张三', dept: '研发部', workstation: 'A座3楼-301', date: '2026-07-04', checkin: '08:52', checkout: '17:00', status: 'late', location: '上海浦东新区', source: 'GPS' },
+            { empNo: 'OUT002', name: '吴九', dept: '研发部', workstation: 'A座3楼-303', date: '2026-07-04', checkin: '08:30', checkout: '17:05', status: 'normal', location: '上海浦东新区', source: 'GPS' },
+            { empNo: 'EMP002', name: '李四', dept: '销售部', workstation: 'A座2楼-205', date: '2026-07-04', checkin: '08:28', checkout: '17:15', status: 'normal', location: '上海浦东新区', source: '考勤机' },
+            { empNo: 'EMP001', name: '张三', dept: '研发部', workstation: 'A座3楼-301', date: '2026-07-03', checkin: '', checkout: '', status: 'absent', location: '-', source: '-' },
+            { empNo: 'EMP003', name: '王五', dept: '售后部', workstation: 'B座1楼-102', date: '2026-07-03', checkin: '08:30', checkout: '17:00', status: 'normal', location: '广州分厂', source: 'GPS' },
+            { empNo: 'EMP004', name: '郑十', dept: '销售部', workstation: 'A座2楼-206', date: '2026-07-03', checkin: '08:32', checkout: '17:10', status: 'normal', location: '北京中关村', source: 'WiFi打卡' },
+            { empNo: 'EMP001', name: '张三', dept: '研发部', workstation: 'A座3楼-301', date: '2026-07-02', checkin: '08:28', checkout: '17:08', status: 'normal', location: '上海浦东新区', source: 'GPS' },
+            { empNo: 'DIS001', name: '赵六', dept: '售后部', workstation: 'B座1楼-103', date: '2026-07-02', checkin: '08:35', checkout: '17:20', status: 'normal', location: '广州分厂', source: '考勤机' },
+            { empNo: 'EMP002', name: '李四', dept: '销售部', workstation: 'A座2楼-205', date: '2026-07-02', checkin: '08:30', checkout: '17:00', status: 'normal', location: '上海浦东新区', source: 'GPS' },
+            { empNo: 'EMP001', name: '张三', dept: '研发部', workstation: 'A座3楼-301', date: '2026-07-01', checkin: '08:35', checkout: '17:00', status: 'normal', location: '上海浦东新区', source: 'WiFi打卡' },
+            { empNo: 'EMP004', name: '郑十', dept: '销售部', workstation: 'A座2楼-206', date: '2026-07-01', checkin: '08:30', checkout: '17:05', status: 'normal', location: '北京中关村', source: 'WiFi打卡' },
+            { empNo: 'OUT001', name: '周八', dept: '研发部', workstation: 'A座3楼-302', date: '2026-07-01', checkin: '08:32', checkout: '17:08', status: 'normal', location: '上海浦东新区', source: 'GPS' },
+        ];
+
+        const mockPersonnel = [
+            { id: 1, empNo: 'EMP001', name: '张三', dept: '研发部', type: 'regular', status: 'active' },
+            { id: 2, empNo: 'EMP002', name: '李四', dept: '销售部', type: 'regular', status: 'active' },
+            { id: 3, empNo: 'EMP003', name: '王五', dept: '售后部', type: 'regular', status: 'active' },
+            { id: 4, empNo: 'DIS001', name: '赵六', dept: '售后部', type: 'dispatch', status: 'active' },
+            { id: 5, empNo: 'DIS002', name: '孙七', dept: '售后部', type: 'dispatch', status: 'active' },
+            { id: 6, empNo: 'OUT001', name: '周八', dept: '研发部', type: 'outsource', status: 'active' },
+            { id: 7, empNo: 'OUT002', name: '吴九', dept: '研发部', type: 'outsource', status: 'active' },
+            { id: 8, empNo: 'EMP004', name: '郑十', dept: '销售部', type: 'regular', status: 'active' },
+        ];
+
+        const mockDevices = [
+            { id: 1, name: '考勤机-A001', type: 'machine', location: '总部1楼大厅', status: 'online' },
+            { id: 2, name: '考勤机-A002', type: 'machine', location: '总部2楼走廊', status: 'online' },
+            { id: 3, name: '考勤机-B001', type: 'machine', location: '广州分厂', status: 'offline' },
+            { id: 4, name: '蓝牙信标-BT001', type: 'bluetooth', location: '研发部办公室', status: 'online' },
+            { id: 5, name: '蓝牙信标-BT002', type: 'bluetooth', location: '销售部办公室', status: 'online' },
+            { id: 6, name: '蓝牙信标-BT003', type: 'bluetooth', location: '会议室A', status: 'online' },
+        ];
+
+        const mockProjects = [
+            { id: 1, name: '上海驻点项目', code: 'SH-ZD-202601', location: '上海市浦东新区', members: ['张三', '王五', '赵六'] },
+            { id: 2, name: '北京研发项目', code: 'BJ-YF-202602', location: '北京市海淀区中关村', members: ['李四', '周八'] },
+            { id: 3, name: '广州分厂项目', code: 'GZ-FC-202603', location: '广州市黄埔区', members: ['孙七', '吴九', '郑十'] },
+        ];
+
+        const mockTrips = [
+            { id: 1, project: '上海驻点项目', location: '上海浦东新区', time: '2026-07-01 ~ 2026-07-15', status: 'approved' },
+            { id: 2, project: '北京研发项目', location: '北京中关村', time: '2026-07-10 ~ 2026-07-12', status: 'pending' },
+        ];
+
+        const mockLeaves = [
+            { id: 1, applicant: '张三', empNo: 'EMP001', dept: '研发部', type: 'annual', typeName: '年假', startDate: '2026-07-15', startTime: 'am', endDate: '2026-07-17', endTime: 'pm', days: 3, reason: '回老家探亲', status: 'approved', approver: '李经理', comment: '同意，注意工作交接' },
+            { id: 2, applicant: '张三', empNo: 'EMP001', dept: '研发部', type: 'sick', typeName: '病假', startDate: '2026-07-20', startTime: 'am', endDate: '2026-07-20', endTime: 'pm', days: 1, reason: '身体不适，去医院检查', status: 'pending', approver: '李经理', comment: '' },
+            { id: 3, applicant: '李四', empNo: 'EMP002', dept: '销售部', type: 'personal', typeName: '事假', startDate: '2026-07-22', startTime: 'am', endDate: '2026-07-22', endTime: 'pm', days: 1, reason: '家中有事', status: 'pending', approver: '李经理', comment: '' },
+            { id: 4, applicant: '王五', empNo: 'EMP003', dept: '售后部', type: 'personal', typeName: '事假', startDate: '2026-07-18', startTime: 'pm', endDate: '2026-07-19', endTime: 'am', days: 1, reason: '处理个人事务', status: 'rejected', approver: '李经理', comment: '项目关键期，建议改期' },
+            { id: 5, applicant: '李四', empNo: 'EMP002', dept: '销售部', type: 'sick', typeName: '病假', startDate: '2026-07-05', startTime: 'am', endDate: '2026-07-06', endTime: 'pm', days: 2, reason: '感冒发烧', status: 'approved', approver: '李经理', comment: '同意' },
+            { id: 6, applicant: '郑十', empNo: 'EMP004', dept: '销售部', type: 'annual', typeName: '年假', startDate: '2026-07-10', startTime: 'am', endDate: '2026-07-12', endTime: 'pm', days: 3, reason: '旅游', status: 'approved', approver: '李经理', comment: '同意' },
+        ];
+
+        const employeePositions = {
+            'EMP001': '高级工程师',
+            'EMP002': '销售经理',
+            'EMP003': '售后工程师',
+            'EMP004': '销售主管',
+            'DIS001': '技术员',
+            'DIS002': '技术员',
+            'OUT001': '外包工程师',
+            'OUT002': '外包工程师',
+        };
+
+        const workGroups = [
+            { id: 1, name: '研发一组', members: ['张三', '周八'] },
+            { id: 2, name: '销售一组', members: ['李四', '郑十'] },
+            { id: 3, name: '售后组', members: ['王五', '赵六', '孙七'] },
+        ];
+
+        const monthlyAttendanceData = {
+            '2026-07': {
+                totalEmployees: 100,
+                regularWorkdays: 22,
+                sickLeave: 2,
+                personalLeave: 2,
+                bereavementLeave: 0,
+                marriageLeave: 0,
+                maternityLeave: 0,
+                paternityLeave: 0,
+                nursingLeave: 0,
+                industrialInjury: 0,
+                casualLeave: 0,
+                annualLeave: 6,
+                childCareLeave: 0,
+                sickChildCareLeave: 0,
+                restDays: 0,
+                totalAbsent: 12,
+                workDays: 22,
+                restDaysActual: 8,
+                holidays: 3,
+                businessTrip: 10,
+                secondedIn: 0,
+                secondedOut: 0,
+                totalAttendance: 2308,
+                attendanceRate: '99.00%',
+                actualWorkdays: 2178,
+            },
+            '2026-06': {
+                totalEmployees: 98,
+                regularWorkdays: 21,
+                sickLeave: 3,
+                personalLeave: 1,
+                bereavementLeave: 0,
+                marriageLeave: 1,
+                maternityLeave: 0,
+                paternityLeave: 0,
+                nursingLeave: 0,
+                industrialInjury: 0,
+                casualLeave: 0,
+                annualLeave: 5,
+                childCareLeave: 0,
+                sickChildCareLeave: 0,
+                restDays: 0,
+                totalAbsent: 10,
+                workDays: 21,
+                restDaysActual: 9,
+                holidays: 2,
+                businessTrip: 8,
+                secondedIn: 0,
+                secondedOut: 0,
+                totalAttendance: 2058,
+                attendanceRate: '98.50%',
+                actualWorkdays: 2020,
+            },
+        };
+
+        const annualAttendanceData = [
+            { month: '1月份', employees: 100, workdays: 22, holidays: 3, sickLeave: 2, personalLeave: 1, annualLeave: 5, totalAbsent: 8, totalAttendance: 2150, attendanceRate: '97.73%' },
+            { month: '2月份', employees: 100, workdays: 19, holidays: 5, sickLeave: 3, personalLeave: 2, annualLeave: 3, totalAbsent: 8, totalAttendance: 1820, attendanceRate: '95.79%' },
+            { month: '3月份', employees: 100, workdays: 21, holidays: 1, sickLeave: 1, personalLeave: 1, annualLeave: 4, totalAbsent: 6, totalAttendance: 2040, attendanceRate: '97.14%' },
+            { month: '4月份', employees: 100, workdays: 21, holidays: 2, sickLeave: 2, personalLeave: 0, annualLeave: 6, totalAbsent: 8, totalAttendance: 2020, attendanceRate: '96.19%' },
+            { month: '5月份', employees: 100, workdays: 22, holidays: 3, sickLeave: 1, personalLeave: 1, annualLeave: 5, totalAbsent: 7, totalAttendance: 2130, attendanceRate: '96.82%' },
+            { month: '6月份', employees: 98, workdays: 21, holidays: 2, sickLeave: 3, personalLeave: 1, annualLeave: 5, totalAbsent: 9, totalAttendance: 2058, attendanceRate: '98.50%' },
+            { month: '7月份', employees: 100, workdays: 22, holidays: 3, sickLeave: 2, personalLeave: 2, annualLeave: 6, totalAbsent: 10, totalAttendance: 2308, attendanceRate: '99.00%' },
+            { month: '8月份', employees: 100, workdays: 22, holidays: 1, sickLeave: 1, personalLeave: 0, annualLeave: 4, totalAbsent: 5, totalAttendance: 2150, attendanceRate: '97.73%' },
+            { month: '9月份', employees: 100, workdays: 21, holidays: 3, sickLeave: 2, personalLeave: 1, annualLeave: 3, totalAbsent: 6, totalAttendance: 2040, attendanceRate: '97.14%' },
+            { month: '10月份', employees: 100, workdays: 18, holidays: 7, sickLeave: 1, personalLeave: 0, annualLeave: 2, totalAbsent: 3, totalAttendance: 1770, attendanceRate: '98.33%' },
+            { month: '11月份', employees: 100, workdays: 21, holidays: 0, sickLeave: 2, personalLeave: 1, annualLeave: 4, totalAbsent: 7, totalAttendance: 2030, attendanceRate: '96.67%' },
+            { month: '12月份', employees: 100, workdays: 22, holidays: 2, sickLeave: 1, personalLeave: 2, annualLeave: 5, totalAbsent: 8, totalAttendance: 2120, attendanceRate: '96.36%' },
+        ];
+
+        const groupAttendanceData = [
+            { name: '张三', empNo: 'EMP001', group: '研发一组', project: '上海驻点项目', 
+              days: ['√','√','差','差','√','√','√','√','√','√','√','√','√','差','差','√','√','年','年','年','√','√','√','√','√','√','√','√','√','√','√'],
+              totals: { sick: 0, personal: 0, bereavement: 0, marriage: 0, maternity: 0, paternity: 0, nursing: 0, overtime: 0, seconded: 0, annual: 3, childCare: 0, sickChildCare: 0, casual: 0, business: 5 }
+            },
+            { name: '李四', empNo: 'EMP002', group: '销售一组', project: '北京研发项目',
+              days: ['助','助','√','助','助','助','助','助','助','√','√','助','助','助','助','探','探','探','探','探','探','√','疗','疗','疗','疗','疗','疗','疗','疗','疗'],
+              totals: { sick: 0, personal: 0, bereavement: 0, marriage: 0, maternity: 0, paternity: 0, nursing: 0, overtime: 0, seconded: 0, annual: 0, childCare: 0, sickChildCare: 0, casual: 0, business: 0 }
+            },
+            { name: '王五', empNo: 'EMP003', group: '售后组', project: '广州分厂项目',
+              days: ['√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√','√'],
+              totals: { sick: 0, personal: 0, bereavement: 0, marriage: 0, maternity: 0, paternity: 0, nursing: 0, overtime: 0, seconded: 0, annual: 0, childCare: 0, sickChildCare: 0, casual: 0, business: 0 }
+            },
+        ];
+
+        let currentApprovalLeaveId = null;
+
+        const mockReports = [
+            { empNo: 'EMP001', name: '张三', dept: '研发部', attendance: 22, late: 0, absent: 0 },
+            { empNo: 'EMP002', name: '李四', dept: '销售部', attendance: 20, late: 2, absent: 1 },
+            { empNo: 'EMP003', name: '王五', dept: '售后部', attendance: 21, late: 1, absent: 0 },
+            { empNo: 'EMP004', name: '郑十', dept: '销售部', attendance: 19, late: 0, absent: 2 },
+        ];
+
+        const offlineRecords = [];
+        const swapRecords = [];
+        let currentRole = 'employee';
+        let checkinState = { checkedIn: false, checkinTime: null, date: null };
+
+        const attendanceRules = [
+            { id: 1, name: '总部职能固定班', type: 'fixed', time: '09:00 - 18:00', scope: '总部职能部门', status: 'active' },
+            { id: 2, name: '售后两班倒排班', type: 'scheduled', time: '白班08:00-17:00 / 夜班19:00-07:00', scope: '售后驻点人员', status: 'active' },
+            { id: 3, name: '分厂自由打卡', type: 'free', time: '06:00 - 23:00（每日1次）', scope: '广州分厂临时用工', status: 'active' }
+        ];
+
+        let currentRule = attendanceRules[0];
+
+        // 获取今天日期字符串
+        function getTodayStr() {
+            const d = new Date();
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        // 根据当前规则判断打卡状态
+        function getCheckinStatus(timeStr) {
+            const [h, m] = timeStr.split(':').map(Number);
+            const minutes = h * 60 + m;
+            
+            if (currentRule.type === 'fixed') {
+                const [startH, startM] = '09:00'.split(':').map(Number);
+                const lateThreshold = 15;
+                const startMinutes = startH * 60 + startM + lateThreshold;
+                return minutes <= startMinutes ? 'normal' : 'late';
+            } else if (currentRule.type === 'scheduled') {
+                const today = new Date();
+                const day = today.getDate();
+                if (day <= 15) {
+                    return minutes <= 8 * 60 + 15 ? 'normal' : 'late';
+                } else {
+                    return minutes <= 19 * 60 + 15 ? 'normal' : 'late';
+                }
+            } else {
+                return 'normal';
+            }
+        }
+
+        function updateTodayShiftDisplay() {
+            const nameEl = document.getElementById('today-shift-name');
+            const timeEl = document.getElementById('today-shift-time');
+            if (!nameEl || !timeEl) return;
+            
+            if (currentRule.type === 'fixed') {
+                nameEl.textContent = '固定班';
+                timeEl.textContent = '09:00 - 18:00 | 迟到阈值：15分钟';
+            } else if (currentRule.type === 'scheduled') {
+                const today = new Date();
+                const day = today.getDate();
+                if (day <= 15) {
+                    nameEl.textContent = '白班（A班）';
+                    timeEl.textContent = '08:00 - 17:00 | 迟到阈值：15分钟';
+                } else {
+                    nameEl.textContent = '夜班（B班）';
+                    timeEl.textContent = '19:00 - 07:00 | 迟到阈值：15分钟';
+                }
+            } else {
+                nameEl.textContent = '自由打卡';
+                timeEl.textContent = '06:00 - 23:00 | 每日打卡1次';
+            }
+        }
+
+        function switchTab(tabName, evt) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            if (evt && evt.target) evt.target.classList.add('active');
+            document.getElementById('view-' + tabName).classList.add('active');
+            
+            if (tabName === 'records') renderRecords();
+            if (tabName === 'personnel') renderPersonnel();
+            if (tabName === 'projects') renderProjects();
+            if (tabName === 'business-trip') renderTrips();
+            if (tabName === 'leave') renderLeaveRecords();
+            if (tabName === 'leave-approval') renderLeaveApprovals();
+            if (tabName === 'reports') renderReportPreview();
+            if (tabName === 'schedule') renderSwaps();
+            if (tabName === 'home') updateStats();
+        }
+
+        function applyRolePermissions() {
+            const tabs = document.querySelectorAll('.nav-tab');
+            const views = document.querySelectorAll('.view-section');
+            
+            tabs.forEach((tab) => {
+                tab.style.display = '';
+            });
+            
+            if (currentRole === 'employee') {
+                document.getElementById('tab-leave-approval').style.display = 'none';
+                document.getElementById('tab-projects').style.display = '';
+                document.getElementById('view-personnel').style.display = 'none';
+                document.getElementById('view-reports').style.display = 'none';
+                document.getElementById('view-leave-approval').style.display = 'none';
+                document.getElementById('projects-title').textContent = '我参与的项目';
+                document.getElementById('new-project-btn').style.display = 'none';
+                document.getElementById('tab-projects').textContent = '我参与的项目';
+                document.getElementById('leave-record-title').textContent = '我的请假记录';
+                document.getElementById('btn-add-record').style.display = 'none';
+                document.getElementById('btn-export-record').style.display = 'none';
+            } else if (currentRole === 'dept_admin') {
+                document.getElementById('view-personnel').style.display = 'none';
+                document.getElementById('view-reports').style.display = 'none';
+                document.getElementById('view-leave-approval').style.display = '';
+                document.getElementById('projects-title').textContent = '项目列表';
+                document.getElementById('new-project-btn').style.display = '';
+                document.getElementById('tab-projects').textContent = '项目管理';
+                document.getElementById('leave-record-title').textContent = '我的请假记录';
+                document.getElementById('btn-add-record').style.display = '';
+                document.getElementById('btn-export-record').style.display = '';
+            } else {
+                document.getElementById('tab-leave-approval').style.display = 'none';
+                document.getElementById('view-leave-approval').style.display = 'none';
+                document.getElementById('view-personnel').style.display = '';
+                document.getElementById('view-reports').style.display = '';
+                document.getElementById('projects-title').textContent = '项目列表';
+                document.getElementById('new-project-btn').style.display = '';
+                document.getElementById('tab-projects').textContent = '项目管理';
+                document.getElementById('leave-record-title').textContent = '全部请假记录';
+                document.getElementById('btn-add-record').style.display = '';
+                document.getElementById('btn-export-record').style.display = '';
+            }
+            
+            const tabSchedule = document.getElementById('tab-schedule');
+            if (currentRole === 'hr') {
+                tabSchedule.textContent = '考勤规则设置';
+                document.getElementById('schedule-view').style.display = 'none';
+                document.getElementById('rule-view').style.display = 'block';
+            } else {
+                tabSchedule.textContent = '排班日历';
+                document.getElementById('schedule-view').style.display = 'block';
+                document.getElementById('rule-view').style.display = 'none';
+            }
+            
+            renderPersonnel();
+            renderRecords();
+            renderProjects();
+            renderReportPreview();
+            renderRules();
+            renderLeaveRecords();
+            updateHomeRuleInfo();
+        }
+
+        document.getElementById('role-switch').addEventListener('change', function(e) {
+            currentRole = e.target.value;
+            const roleNames = { employee: '员工端', dept_admin: '部门管理员', hr: '人事总后台' };
+            document.getElementById('current-role').textContent = roleNames[currentRole];
+            
+            applyRolePermissions();
+            
+            const activeView = document.querySelector('.view-section.active');
+            const isLeaveApprovalActive = activeView && activeView.id === 'view-leave-approval';
+            
+            if (isLeaveApprovalActive && currentRole !== 'dept_admin') {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+                document.querySelector('.nav-tab:not([style*="display: none"])').classList.add('active');
+                document.getElementById('view-home').classList.add('active');
+                updateStats();
+            } else if (!document.getElementById('view-home').classList.contains('active')) {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+                document.querySelector('.nav-tab:not([style*="display: none"])').classList.add('active');
+                document.getElementById('view-home').classList.add('active');
+                updateStats();
+            }
+        });
+
+        function getFilteredRecords() {
+            let data = [...mockRecords];
+            
+            if (currentRole === 'employee') {
+                data = data.filter(r => r.empNo === 'EMP001');
+            } else if (currentRole === 'dept_admin') {
+                data = data.filter(r => r.dept === '研发部');
+            } else if (currentRole === 'hr') {
+                data = data.filter(r => !r.empNo.startsWith('DIS') && !r.empNo.startsWith('OUT'));
+            }
+            
+            return data;
+        }
+
+        function renderRecords() {
+            const tbody = document.getElementById('records-table');
+            const data = getFilteredRecords();
+            tbody.innerHTML = data.map(r => `
+                <tr>
+                    <td>${r.name}</td>
+                    <td>${r.dept}</td>
+                    <td>${r.workstation || '-'}</td>
+                    <td>${r.date}</td>
+                    <td>${r.checkin || '-'}</td>
+                    <td>${r.checkout || '-'}</td>
+                    <td><span class="tag tag-${r.status}">${r.status === 'normal' ? '正常' : r.status === 'late' ? '迟到' : '缺勤'}</span></td>
+                    <td>${r.location}</td>
+                    <td>${r.source}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="9" style="text-align: center; color: #999;">暂无数据</td></tr>';
+        }
+
+        function renderPersonnel() {
+            const tbody = document.getElementById('personnel-table');
+            let data = [...mockPersonnel];
+            
+            // 角色权限过滤
+            if (currentRole === 'employee') {
+                data = [];
+            } else if (currentRole === 'hr') {
+                data = data.filter(p => p.type === 'regular');
+            }
+            
+            tbody.innerHTML = data.map((p, idx) => {
+                const originalIndex = mockPersonnel.findIndex(mp => mp.empNo === p.empNo);
+                return `
+                <tr>
+                    <td>${p.empNo}</td>
+                    <td>${p.name}</td>
+                    <td>${p.dept}</td>
+                    <td><span class="tag tag-${p.type}">${p.type === 'regular' ? '正式员工' : p.type === 'dispatch' ? '劳务派遣' : '外包'}</span></td>
+                    <td><span class="badge-success">在职</span></td>
+                    <td>
+                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px; margin-right: 4px;" onclick="showPersonnelDetail(${originalIndex})">详情</button>
+                        <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="removePersonnel(${originalIndex})">删除</button>
+                    </td>
+                </tr>
+                `;
+            }).join('') || '<tr><td colspan="6" style="text-align: center; color: #999;">暂无数据</td></tr>';
+        }
+
+        function showPersonnelDetail(idx) {
+            const p = mockPersonnel[idx];
+            const typeText = p.type === 'regular' ? '正式员工' : p.type === 'dispatch' ? '劳务派遣' : '外包';
+            const joinedProjects = mockProjects.filter(proj => proj.members.includes(p.name)).map(proj => proj.name);
+            
+            alert('人员详情\n' + 
+                  '━━━━━━━━━━━━━━━━━━\n' +
+                  '工号：' + p.empNo + '\n' +
+                  '姓名：' + p.name + '\n' +
+                  '部门：' + p.dept + '\n' +
+                  '类型：' + typeText + '\n' +
+                  '状态：在职\n' +
+                  '参与项目：' + (joinedProjects.length > 0 ? joinedProjects.join(', ') : '无'));
+        }
+
+        function removePersonnel(idx) {
+            const p = mockPersonnel[idx];
+            if (confirm('确定删除人员 ' + p.name + '（' + p.empNo + '）？\n该操作将同时从所有项目和报表中移除该人员。')) {
+                // 从所有项目中移除
+                mockProjects.forEach(proj => {
+                    const mi = proj.members.indexOf(p.name);
+                    if (mi > -1) proj.members.splice(mi, 1);
+                });
+                
+                // 从报表数据中移除
+                const reportIdx = mockReports.findIndex(r => r.empNo === p.empNo);
+                if (reportIdx > -1) {
+                    mockReports.splice(reportIdx, 1);
+                }
+                
+                // 从人员列表中移除
+                mockPersonnel.splice(idx, 1);
+                
+                // 刷新所有相关列表
+                renderPersonnel();
+                renderProjects();
+                renderReportPreview();
+                
+                alert('已删除人员：' + p.name);
+            }
+        }
+
+        function renderProjects() {
+            const container = document.getElementById('project-list');
+            let projects = mockProjects;
+            
+            if (currentRole === 'employee') {
+                const currentUser = mockPersonnel[0];
+                projects = mockProjects.filter(p => p.members.includes(currentUser.name));
+            }
+            
+            const projectActions = currentRole !== 'employee' ? `
+                <div style="margin-top: 12px;">
+                    <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px; margin-right: 8px;" onclick="editProject(${idx})">编辑</button>
+                    <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="addProjectMember(${idx})">添加成员</button>
+                </div>
+            ` : '';
+            
+            container.innerHTML = projects.map((p, idx) => `
+                <div class="project-card">
+                    <div class="project-name">${p.name}</div>
+                    <div class="project-meta">${p.code} · ${p.location}</div>
+                    <div class="project-members" style="margin-bottom: 8px;">
+                        ${p.members.length > 0 ? p.members.map((m, i) => {
+                            if (currentRole !== 'employee') {
+                                return `<span class="member-tag" style="display:inline-flex;align-items:center;gap:2px;">${m} <span style="cursor:pointer;color:#dc2626;" onclick="removeProjectMember(${idx}, ${i})">×</span></span>`;
+                            }
+                            return `<span class="member-tag">${m}</span>`;
+                        }).join('') : '<span style="color:#999;font-size:12px;">暂无成员</span>'}
+                    </div>
+                    ${projectActions}
+                </div>
+            `).join('');
+        }
+
+        function editProject(idx) {
+            const p = mockProjects[idx];
+            document.getElementById('modal-project-name').value = p.name;
+            document.getElementById('modal-project-code').value = p.code;
+            document.getElementById('modal-project-location').value = p.location;
+            document.getElementById('modal-project').dataset.editIndex = idx;
+            document.getElementById('modal-project').classList.add('active');
+        }
+
+        function addProjectMember(idx) {
+            const allNames = mockPersonnel.map(p => p.name);
+            const available = allNames.filter(n => !mockProjects[idx].members.includes(n));
+            if (available.length === 0) {
+                alert('所有人员已加入该项目！');
+                return;
+            }
+            const name = prompt('可添加人员：\n' + available.join(', ') + '\n\n请输入要添加的人员姓名：');
+            if (name && available.includes(name)) {
+                mockProjects[idx].members.push(name);
+                renderProjects();
+                alert('已添加成员：' + name);
+            } else if (name) {
+                alert('人员不存在或已加入该项目');
+            }
+        }
+
+        function removeProjectMember(idx, mi) {
+            const name = mockProjects[idx].members[mi];
+            if (confirm('确定将 ' + name + ' 移出项目？')) {
+                mockProjects[idx].members.splice(mi, 1);
+                renderProjects();
+                alert('已移除成员：' + name);
+            }
+        }
+
+        function renderTrips() {
+            const tbody = document.getElementById('trip-history');
+            tbody.innerHTML = mockTrips.map(t => `
+                <tr>
+                    <td>${t.project}</td>
+                    <td>${t.location}</td>
+                    <td>${t.time}</td>
+                    <td><span class="badge-${t.status === 'approved' ? 'success' : 'warning'}">${t.status === 'approved' ? '已审批' : '审批中'}</span></td>
+                    <td><button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;">查看</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderReportPreview() {
+            const tbody = document.getElementById('report-preview');
+            let data = mockReports;
+            
+            tbody.innerHTML = data.map(r => `
+                <tr>
+                    <td>${r.empNo}</td>
+                    <td>${r.name}</td>
+                    <td>${r.dept}</td>
+                    <td>${r.attendance}</td>
+                    <td>${r.late}</td>
+                    <td>${r.absent}</td>
+                </tr>
+            `).join('');
+        }
+
+        // 更新首页统计卡片
+        function updateStats() {
+            const today = getTodayStr();
+            const currentEmpNo = 'EMP001';
+            const todayRecord = mockRecords.find(r => r.date === today && r.empNo === currentEmpNo);
+            const monthRecords = mockRecords.filter(r => r.date.startsWith('2026-07') && r.status !== 'absent' && r.empNo === currentEmpNo);
+            const normalCount = monthRecords.filter(r => r.status === 'normal').length;
+            const lateCount = monthRecords.filter(r => r.status === 'late').length;
+            const absentCount = mockRecords.filter(r => r.date.startsWith('2026-07') && r.status === 'absent' && r.empNo === currentEmpNo).length;
+            
+            const statCards = document.querySelectorAll('#view-home .stat-card .num');
+            if (statCards.length >= 4) {
+                statCards[0].textContent = monthRecords.length;
+                statCards[1].textContent = normalCount;
+                statCards[2].textContent = lateCount;
+                statCards[3].textContent = absentCount;
+            }
+            
+            // 更新打卡按钮状态
+            const checkinBtn = document.querySelector('.checkin-btn');
+            if (checkinState.checkedIn && checkinState.date === today) {
+                checkinBtn.textContent = '已打卡';
+                checkinBtn.style.background = '#e5e7eb';
+                checkinBtn.style.color = '#9ca3af';
+                document.getElementById('checkin-status').textContent = '今日上班打卡：' + checkinState.checkinTime + ' | 点击下方签退';
+            } else if (todayRecord && todayRecord.checkin) {
+                checkinState.checkedIn = true;
+                checkinState.checkinTime = todayRecord.checkin;
+                checkinState.date = today;
+                checkinBtn.textContent = '签退';
+                checkinBtn.style.background = '#f59e0b';
+                checkinBtn.style.color = 'white';
+                document.getElementById('checkin-status').textContent = '今日上班打卡：' + todayRecord.checkin + ' | 点击签退';
+            } else {
+                checkinBtn.textContent = '立即打卡';
+                checkinBtn.style.background = 'white';
+                checkinBtn.style.color = '#10b981';
+                document.getElementById('checkin-status').textContent = '今日尚未打卡';
+            }
+        }
+
+        function handleCheckIn() {
+            const today = getTodayStr();
+            const now = new Date();
+            const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            const isOffline = Math.random() > 0.7;
+            const currentEmpNo = 'EMP001';
+            const currentName = '张三';
+            const currentDept = '研发部';
+            const currentWorkstation = 'A座3楼-301';
+            
+            let todayRecord = mockRecords.find(r => r.date === today && r.empNo === currentEmpNo);
+            
+            if (!checkinState.checkedIn || (todayRecord && !todayRecord.checkin)) {
+                const status = getCheckinStatus(timeStr);
+                
+                if (isOffline) {
+                    offlineRecords.push({ 
+                        time: timeStr, 
+                        location: '上海浦东新区', 
+                        status: 'pending',
+                        type: 'checkin',
+                        date: today
+                    });
+                    document.getElementById('offline-badge').style.display = 'inline-block';
+                    renderOfflineRecords();
+                    
+                    if (!todayRecord) {
+                        mockRecords.unshift({
+                            empNo: currentEmpNo,
+                            name: currentName,
+                            dept: currentDept,
+                            workstation: currentWorkstation,
+                            date: today,
+                            checkin: timeStr,
+                            checkout: '',
+                            status: status,
+                            location: '上海浦东新区（离线）',
+                            source: 'GPS(离线缓存)'
+                        });
+                    } else {
+                        todayRecord.checkin = timeStr;
+                        todayRecord.status = status;
+                        todayRecord.location = '上海浦东新区（离线）';
+                        todayRecord.source = 'GPS(离线缓存)';
+                    }
+                    
+                    checkinState.checkedIn = true;
+                    checkinState.checkinTime = timeStr;
+                    checkinState.date = today;
+                    
+                    alert('当前网络不可用！打卡数据已缓存到本地，联网后将自动同步。\n打卡时间：' + timeStr + '\n状态：' + (status === 'normal' ? '正常' : '迟到'));
+                } else {
+                    if (!todayRecord) {
+                        mockRecords.unshift({
+                            empNo: currentEmpNo,
+                            name: currentName,
+                            dept: currentDept,
+                            workstation: currentWorkstation,
+                            date: today,
+                            checkin: timeStr,
+                            checkout: '',
+                            status: status,
+                            location: '上海浦东新区',
+                            source: 'GPS'
+                        });
+                    } else {
+                        todayRecord.checkin = timeStr;
+                        todayRecord.status = status;
+                        todayRecord.location = '上海浦东新区';
+                        todayRecord.source = 'GPS';
+                    }
+                    
+                    checkinState.checkedIn = true;
+                    checkinState.checkinTime = timeStr;
+                    checkinState.date = today;
+                    
+                    document.getElementById('checkin-time').textContent = '上班打卡：' + timeStr;
+                    document.getElementById('checkin-location').textContent = '上海浦东新区（GPS定位）';
+                    document.getElementById('checkin-status-detail').innerHTML = '状态：<span style="color:' + (status === 'normal' ? '#10b981' : '#f59e0b') + ';font-weight:600;">' + (status === 'normal' ? '正常' : '迟到') + '</span>';
+                    document.getElementById('modal-checkin').classList.add('active');
+                }
+                
+                updateStats();
+            } else {
+                if (todayRecord) {
+                    todayRecord.checkout = timeStr;
+                }
+                
+                document.getElementById('checkin-time').textContent = '下班签退：' + timeStr;
+                document.getElementById('checkin-location').textContent = '上海浦东新区（GPS定位）';
+                document.getElementById('checkin-status-detail').innerHTML = '状态：<span style="color:#10b981;font-weight:600;">签退成功</span>';
+                document.getElementById('modal-checkin').classList.add('active');
+                
+                checkinState.checkedIn = false;
+                updateStats();
+            }
+        }
+
+        function renderOfflineRecords() {
+            const tbody = document.getElementById('offline-records');
+            if (offlineRecords.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #999;">暂无离线记录</td></tr>';
+                return;
+            }
+            tbody.innerHTML = offlineRecords.map((r, i) => `
+                <tr>
+                    <td>${r.time}</td>
+                    <td><span class="badge-${r.status === 'synced' ? 'success' : 'warning'}">${r.status === 'synced' ? '已同步' : '待同步'}</span></td>
+                    <td>${r.status === 'pending' ? '<button class="btn btn-primary" style="padding: 2px 8px; font-size: 12px;" onclick="syncRecord(' + i + ')">立即同步</button>' : '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function syncRecord(index) {
+            offlineRecords[index].status = 'synced';
+            renderOfflineRecords();
+            
+            if (offlineRecords.every(r => r.status === 'synced')) {
+                document.getElementById('offline-badge').style.display = 'none';
+                alert('所有离线记录已同步成功！');
+            } else {
+                alert('该记录已同步成功！');
+            }
+        }
+
+        function submitTrip() {
+            const project = document.getElementById('trip-project').options[document.getElementById('trip-project').selectedIndex].text;
+            const location = document.getElementById('trip-location').options[document.getElementById('trip-location').selectedIndex].text;
+            const start = document.getElementById('trip-start').value;
+            const end = document.getElementById('trip-end').value;
+            const reason = document.getElementById('trip-reason').value;
+            
+            if (!start || !end) {
+                alert('请选择出差日期');
+                return;
+            }
+            
+            if (new Date(end) < new Date(start)) {
+                alert('结束日期不能早于开始日期');
+                return;
+            }
+            
+            const newTrip = {
+                id: mockTrips.length + 1,
+                project,
+                location,
+                time: start + ' ~ ' + end,
+                status: 'pending',
+                reason: reason || '未填写'
+            };
+            
+            mockTrips.push(newTrip);
+            renderTrips();
+            
+            // 清空表单
+            document.getElementById('trip-start').value = '';
+            document.getElementById('trip-end').value = '';
+            document.getElementById('trip-reason').value = '';
+            
+            alert('出差申请已提交！\n项目：' + project + '\n地点：' + location + '\n时间：' + start + ' ~ ' + end + '\n状态：等待审批');
+        }
+
+        function renderSwaps() {
+            const swapList = document.getElementById('swap-list');
+            if (!swapList) return;
+            if (swapRecords.length === 0) {
+                swapList.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #999;">暂无换班记录</td></tr>';
+                return;
+            }
+            swapList.innerHTML = swapRecords.map((s, i) => `
+                <tr>
+                    <td>${s.date}</td>
+                    <td>${s.fromShift}</td>
+                    <td>${s.toShift}</td>
+                    <td><span class="badge-${s.status === 'approved' ? 'success' : 'warning'}">${s.status === 'approved' ? '已审批' : '审批中'}</span></td>
+                    <td>${s.reason}</td>
+                </tr>
+            `).join('');
+        }
+
+        function applySwap() {
+            const today = new Date();
+            const swapDate = new Date(today.getTime() + 86400000);
+            const dateStr = swapDate.getFullYear() + '-' + String(swapDate.getMonth() + 1).padStart(2, '0') + '-' + String(swapDate.getDate()).padStart(2, '0');
+            
+            swapRecords.push({
+                date: dateStr,
+                fromShift: '白班（A班）08:00-17:00',
+                toShift: '夜班（B班）19:00-07:00',
+                status: 'pending',
+                reason: '个人事务调整'
+            });
+            
+            renderSwaps();
+            alert('换班申请已提交！\n换班日期：' + dateStr + '\n原班次：白班 → 目标班次：夜班\n状态：等待部门管理员审批');
+        }
+
+        function switchRuleType(type) {
+            document.getElementById('rule-fixed').style.display = type === 'fixed' ? 'block' : 'none';
+            document.getElementById('rule-scheduled').style.display = type === 'scheduled' ? 'block' : 'none';
+            document.getElementById('rule-free').style.display = type === 'free' ? 'block' : 'none';
+        }
+
+        function renderRules() {
+            const tbody = document.getElementById('rule-list');
+            if (!tbody) return;
+            tbody.innerHTML = attendanceRules.map((r, idx) => {
+                const typeName = r.type === 'fixed' ? '固定规则' : r.type === 'scheduled' ? '排班规则' : '自由规则';
+                const typeTag = r.type === 'fixed' ? 'tag-regular' : r.type === 'scheduled' ? 'tag-dispatch' : 'tag-outsource';
+                const isActive = r.id === currentRule.id;
+                
+                let methodInfo = '';
+                if (r.methodName) {
+                    methodInfo = r.methodName;
+                    if (r.location) {
+                        methodInfo += ' · ' + r.location;
+                    }
+                    if (r.deviceNames && r.deviceNames !== '-') {
+                        methodInfo += ' · ' + r.deviceNames.substring(0, 30) + (r.deviceNames.length > 30 ? '...' : '');
+                    }
+                }
+                
+                return `
+                <tr>
+                    <td>${r.name}</td>
+                    <td><span class="tag ${typeTag}">${typeName}</span></td>
+                    <td>${r.time}</td>
+                    <td>${methodInfo || '-'}</td>
+                    <td>${r.scope}</td>
+                    <td><span class="badge-${isActive ? 'success' : 'warning'}">${isActive ? '生效中' : '已停用'}</span></td>
+                    <td>
+                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px; margin-right: 4px;" onclick="applyRule(${idx})">应用</button>
+                        <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="deleteRule(${idx})">删除</button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function saveRule() {
+            const type = document.querySelector('input[name="rule-type"]:checked').value;
+            
+            if (type === 'fixed') {
+                const name = document.getElementById('fixed-rule-name').value.trim();
+                if (!name) {
+                    alert('请输入规则名称');
+                    return;
+                }
+                
+                const method = document.getElementById('fixed-checkin-method').value;
+                const startTime = document.getElementById('fixed-start-time').value;
+                const endTime = document.getElementById('fixed-end-time').value;
+                const lateThreshold = parseInt(document.getElementById('fixed-late-threshold').value);
+                const earlyThreshold = parseInt(document.getElementById('fixed-early-threshold').value);
+                const location = document.getElementById('fixed-location').value;
+                const radius = parseInt(document.getElementById('fixed-location-radius').value);
+                
+                const targetUsers = selectedUsers.target;
+                if (targetUsers.length === 0) {
+                    alert('请选择考勤对象');
+                    return;
+                }
+                
+                const whitelistUsers = selectedUsers.whitelist;
+                const notifyUsers = selectedUsers.notify;
+                const devices = selectedDeviceIds;
+                
+                const methodName = method === 'gps' ? 'GPS考勤' : method === 'machine' ? '考勤机考勤' : '无感考勤';
+                const locationInfo = method === 'gps' ? location + '（' + radius + '米）' : '-';
+                const deviceNames = devices.map(id => {
+                    const d = mockDevices.find(x => x.id === id);
+                    return d ? d.name : '';
+                }).join(', ') || '-';
+                
+                const newRule = {
+                    id: Date.now(),
+                    name,
+                    type: 'fixed',
+                    time: startTime + ' - ' + endTime,
+                    scope: targetUsers.length + '人',
+                    method,
+                    methodName,
+                    location,
+                    radius,
+                    devices,
+                    deviceNames,
+                    lateThreshold,
+                    earlyThreshold,
+                    targetUsers,
+                    whitelistUsers,
+                    notifyUsers,
+                    status: 'active'
+                };
+                
+                attendanceRules.push(newRule);
+                renderRules();
+                alert('规则保存成功！\n规则名称：' + name + '\n考勤方式：' + methodName + '\n设备：' + deviceNames + '\n考勤对象：' + targetUsers.length + '人\n白名单：' + whitelistUsers.length + '人\n通知人员：' + notifyUsers.length + '人');
+                
+                selectedUsers.target = [];
+                selectedUsers.whitelist = [];
+                selectedUsers.notify = [];
+                selectedDeviceIds = [];
+                document.getElementById('device-selected-text').textContent = '点击选择设备';
+                document.getElementById('device-selected-text').style.color = '#9ca3af';
+                renderSelectorTags('target');
+                renderSelectorTags('whitelist');
+                renderSelectorTags('notify');
+            } else if (type === 'scheduled') {
+                const template = document.getElementById('scheduled-template').value;
+                const templateName = template === 'two-shift' ? '两班倒' : template === 'three-shift' ? '三班倒' : '自定义排班';
+                const name = '自定义' + templateName + '规则';
+                
+                const newRule = {
+                    id: Date.now(),
+                    name,
+                    type: 'scheduled',
+                    time: '白班08:00-17:00 / 夜班19:00-07:00',
+                    scope: '自定义范围',
+                    status: 'active'
+                };
+                
+                attendanceRules.push(newRule);
+                renderRules();
+                alert('规则保存成功！\n规则名称：' + name + '\n规则类型：排班规则');
+            } else {
+                const start = document.getElementById('free-start').value;
+                const end = document.getElementById('free-end').value;
+                const req = document.getElementById('free-requirement').value;
+                const reqName = req === 'once' ? '每日1次' : '每日2次';
+                const name = '自定义自由打卡';
+                
+                const newRule = {
+                    id: Date.now(),
+                    name,
+                    type: 'free',
+                    time: start + ' - ' + end + '（' + reqName + '）',
+                    scope: '自定义范围',
+                    status: 'active'
+                };
+                
+                attendanceRules.push(newRule);
+                renderRules();
+                alert('规则保存成功！\n规则名称：' + name + '\n规则类型：自由规则');
+            }
+        }
+
+        function resetRule() {
+            document.querySelector('input[name="rule-type"][value="fixed"]').checked = true;
+            switchRuleType('fixed');
+            document.getElementById('fixed-rule-name').value = '总部职能固定班';
+            document.getElementById('fixed-checkin-method').value = 'gps';
+            document.getElementById('fixed-location').value = '上海市浦东新区';
+            document.getElementById('fixed-location-radius').value = '200';
+            document.getElementById('fixed-start-time').value = '09:00';
+            document.getElementById('fixed-end-time').value = '18:00';
+            document.getElementById('fixed-late-threshold').value = '15';
+            document.getElementById('fixed-early-threshold').value = '15';
+            selectedUsers.target = [];
+            selectedUsers.whitelist = [];
+            selectedUsers.notify = [];
+            selectedDeviceIds = [];
+            document.getElementById('device-selected-text').textContent = '点击选择设备';
+            document.getElementById('device-selected-text').style.color = '#9ca3af';
+            renderSelectorTags('target');
+            renderSelectorTags('whitelist');
+            renderSelectorTags('notify');
+            toggleLocationFields();
+            document.getElementById('scheduled-template').value = 'two-shift';
+            document.getElementById('scheduled-late-threshold').value = '15';
+            document.getElementById('free-requirement').value = 'once';
+            document.getElementById('free-start').value = '06:00';
+            document.getElementById('free-end').value = '23:00';
+            document.getElementById('free-min-hours').value = '8';
+        }
+
+        function selectAllUsers(selectId) {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            Array.from(select.options).forEach(opt => opt.selected = true);
+        }
+
+        function clearSelectedUsers(selectId) {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            Array.from(select.options).forEach(opt => opt.selected = false);
+        }
+
+        let currentSelectorType = '';
+        const selectedUsers = { target: [], whitelist: [], notify: [] };
+
+        function openUserSelector(type) {
+            currentSelectorType = type;
+            document.getElementById('user-selector-modal').classList.add('active');
+            renderUserList(mockPersonnel);
+            document.getElementById('user-search').value = '';
+        }
+
+        function closeUserSelector() {
+            document.getElementById('user-selector-modal').classList.remove('active');
+            currentSelectorType = '';
+        }
+
+        function renderUserList(users) {
+            const list = document.getElementById('user-list');
+            if (!list || !currentSelectorType) return;
+            
+            const selected = selectedUsers[currentSelectorType] || [];
+            list.innerHTML = users.map(p => {
+                const isSelected = selected.includes(p.empNo);
+                const typeName = p.type === 'regular' ? '正式' : p.type === 'dispatch' ? '派遣' : '外包';
+                const typeColor = p.type === 'regular' ? '#10b981' : p.type === 'dispatch' ? '#f59e0b' : '#ef4444';
+                return `
+                <div class="user-item ${isSelected ? 'selected' : ''}" onclick="toggleUserSelect('${p.empNo}', this)">
+                    <input type="checkbox" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation()">
+                    <div class="user-info">
+                        <div class="name">${p.name}</div>
+                        <div class="detail">${p.empNo} · ${p.dept} · <span style="color: ${typeColor};">${typeName}</span></div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function toggleUserSelect(empNo, element) {
+            const arr = selectedUsers[currentSelectorType];
+            const idx = arr.indexOf(empNo);
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            
+            if (idx > -1) {
+                arr.splice(idx, 1);
+                element.classList.remove('selected');
+                if (checkbox) checkbox.checked = false;
+            } else {
+                arr.push(empNo);
+                element.classList.add('selected');
+                if (checkbox) checkbox.checked = true;
+            }
+        }
+
+        function searchUsers() {
+            const keyword = document.getElementById('user-search').value.toLowerCase();
+            const filtered = mockPersonnel.filter(p => 
+                p.name.toLowerCase().includes(keyword) || 
+                p.empNo.toLowerCase().includes(keyword) ||
+                p.dept.toLowerCase().includes(keyword)
+            );
+            renderUserList(filtered);
+        }
+
+        function confirmUserSelection() {
+            renderSelectorTags(currentSelectorType);
+            closeUserSelector();
+        }
+
+        function renderSelectorTags(type) {
+            const tagsEl = document.getElementById(type + '-tags');
+            const placeholder = document.getElementById(type + '-placeholder');
+            const users = selectedUsers[type];
+            
+            if (users.length === 0) {
+                tagsEl.innerHTML = '';
+                placeholder.style.display = '';
+            } else {
+                placeholder.style.display = 'none';
+                tagsEl.innerHTML = users.map(empNo => {
+                    const p = mockPersonnel.find(x => x.empNo === empNo);
+                    return p ? `
+                    <div class="selector-tag">
+                        ${p.name}
+                        <span class="remove" onclick="event.stopPropagation(); removeSelectedUser('${type}', '${empNo}')">×</span>
+                    </div>
+                    ` : '';
+                }).join('');
+            }
+        }
+
+        function removeSelectedUser(type, empNo) {
+            const arr = selectedUsers[type];
+            const idx = arr.indexOf(empNo);
+            if (idx > -1) {
+                arr.splice(idx, 1);
+                renderSelectorTags(type);
+            }
+        }
+
+        function toggleLocationFields() {
+            const method = document.getElementById('fixed-checkin-method').value;
+            const locationGroup = document.getElementById('fixed-location-group');
+            const radiusGroup = document.getElementById('fixed-location-radius-group');
+            const deviceGroup = document.getElementById('fixed-device-group');
+            
+            if (method === 'gps') {
+                locationGroup.style.display = 'block';
+                radiusGroup.style.display = 'block';
+                deviceGroup.style.display = 'none';
+            } else if (method === 'machine' || method === 'bluetooth') {
+                locationGroup.style.display = 'none';
+                radiusGroup.style.display = 'none';
+                deviceGroup.style.display = 'block';
+            } else {
+                locationGroup.style.display = 'none';
+                radiusGroup.style.display = 'none';
+                deviceGroup.style.display = 'none';
+            }
+        }
+
+        let selectedDeviceIds = [];
+
+        function openDeviceSelectorModal() {
+            selectedDeviceIds = [];
+            document.getElementById('dev-search-input').value = '';
+            filterDeviceList();
+            document.getElementById('device-modal').classList.add('active');
+        }
+
+        function closeDeviceModal() {
+            document.getElementById('device-modal').classList.remove('active');
+        }
+
+        function filterDeviceList() {
+            const keyword = document.getElementById('dev-search-input').value.toLowerCase();
+            const filtered = mockDevices.filter(d => 
+                d.name.toLowerCase().includes(keyword) || d.location.toLowerCase().includes(keyword)
+            );
+            renderDeviceCheckList(filtered);
+        }
+
+        function renderDeviceCheckList(devices) {
+            const container = document.getElementById('dev-list-container');
+            container.innerHTML = devices.map(d => {
+                const checked = selectedDeviceIds.includes(d.id);
+                const typeName = d.type === 'machine' ? '考勤机' : '蓝牙信标';
+                const statusColor = d.status === 'online' ? '#10b981' : '#ef4444';
+                const statusName = d.status === 'online' ? '在线' : '离线';
+                return `
+                <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 8px; cursor: pointer; ${checked ? 'background: #eff6ff;' : ''}" onclick="toggleDeviceCheck(${d.id})">
+                    <input type="checkbox" id="dev-check-${d.id}" ${checked ? 'checked' : ''} style="width: 18px; height: 18px;">
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">${d.name}</div>
+                        <div style="font-size: 12px; color: #6b7280;">${typeName} · ${d.location} · <span style="color: ${statusColor};">${statusName}</span></div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function toggleDeviceCheck(id) {
+            const idx = selectedDeviceIds.indexOf(id);
+            const checkbox = document.getElementById('dev-check-' + id);
+            if (idx > -1) {
+                selectedDeviceIds.splice(idx, 1);
+                if (checkbox) checkbox.checked = false;
+            } else {
+                selectedDeviceIds.push(id);
+                if (checkbox) checkbox.checked = true;
+            }
+            filterDeviceList();
+        }
+
+        function confirmDeviceModal() {
+            const textEl = document.getElementById('device-selected-text');
+            if (selectedDeviceIds.length === 0) {
+                textEl.textContent = '点击选择设备';
+                textEl.style.color = '#9ca3af';
+            } else {
+                const names = selectedDeviceIds.map(id => {
+                    const d = mockDevices.find(x => x.id === id);
+                    return d ? d.name : '';
+                }).filter(Boolean);
+                textEl.textContent = '已选' + selectedDeviceIds.length + '个：' + names.join('、');
+                textEl.style.color = '#111827';
+            }
+            closeDeviceModal();
+        }
+
+        function applyRule(idx) {
+            currentRule = attendanceRules[idx];
+            updateHomeRuleInfo();
+            updateTodayShiftDisplay();
+            renderRules();
+            renderRecords();
+            updateStats();
+            alert('已应用规则：' + currentRule.name + '\n类型：' + (currentRule.type === 'fixed' ? '固定规则' : currentRule.type === 'scheduled' ? '排班规则' : '自由规则') + '\n员工端首页打卡将使用此规则');
+        }
+
+        function deleteRule(idx) {
+            const rule = attendanceRules[idx];
+            if (attendanceRules.length <= 1) {
+                alert('至少保留一条规则');
+                return;
+            }
+            if (confirm('确定删除规则：' + rule.name + '？')) {
+                attendanceRules.splice(idx, 1);
+                if (currentRule.id === rule.id) {
+                    currentRule = attendanceRules[0];
+                    updateHomeRuleInfo();
+                    updateTodayShiftDisplay();
+                    renderRecords();
+                    updateStats();
+                }
+                renderRules();
+                alert('已删除规则');
+            }
+        }
+
+        function updateHomeRuleInfo() {
+            const ruleInfo = document.getElementById('current-rule-info');
+            if (!ruleInfo) return;
+            const typeName = currentRule.type === 'fixed' ? '固定规则' : currentRule.type === 'scheduled' ? '排班规则' : '自由规则';
+            ruleInfo.textContent = '当前规则：' + currentRule.name + '（' + typeName + '）';
+            ruleInfo.title = currentRule.time;
+        }
+
+        function openProjectModal() {
+            document.getElementById('modal-project').classList.add('active');
+        }
+
+        function openAddPersonnelModal() {
+            document.getElementById('modal-personnel').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function createProject() {
+            const name = document.getElementById('modal-project-name').value;
+            const code = document.getElementById('modal-project-code').value;
+            const location = document.getElementById('modal-project-location').value;
+            
+            if (!name || !code) {
+                alert('请填写项目名称和编码');
+                return;
+            }
+            
+            const modal = document.getElementById('modal-project');
+            const editIndex = modal.dataset.editIndex;
+            
+            if (editIndex !== undefined) {
+                // 编辑模式
+                mockProjects[editIndex].name = name;
+                mockProjects[editIndex].code = code;
+                mockProjects[editIndex].location = location;
+                delete modal.dataset.editIndex;
+                alert('项目信息已更新！');
+            } else {
+                // 新建模式
+                mockProjects.push({
+                    id: mockProjects.length + 1,
+                    name,
+                    code,
+                    location: location || '未设置',
+                    members: []
+                });
+                alert('项目创建成功！');
+            }
+            
+            // 清空表单
+            document.getElementById('modal-project-name').value = '';
+            document.getElementById('modal-project-code').value = '';
+            document.getElementById('modal-project-location').value = '';
+            
+            renderProjects();
+            closeModal('modal-project');
+        }
+
+        function addPersonnel() {
+            const empNo = document.getElementById('modal-personnel-no').value;
+            const name = document.getElementById('modal-personnel-name').value;
+            const dept = document.getElementById('modal-personnel-dept').options[document.getElementById('modal-personnel-dept').selectedIndex].text;
+            const type = document.getElementById('modal-personnel-type').value;
+            
+            if (!empNo || !name) {
+                alert('请填写工号和姓名');
+                return;
+            }
+            
+            // 检查工号是否重复
+            const exists = mockPersonnel.find(p => p.empNo === empNo);
+            if (exists) {
+                alert('该工号已存在！');
+                return;
+            }
+            
+            mockPersonnel.push({
+                id: mockPersonnel.length + 1,
+                empNo,
+                name,
+                dept,
+                type,
+                status: 'active'
+            });
+            
+            // 同时添加到报表数据（如果是正式员工）
+            if (type === 'regular') {
+                mockReports.push({
+                    empNo,
+                    name,
+                    dept,
+                    attendance: 0,
+                    late: 0,
+                    absent: 0
+                });
+            }
+            
+            // 清空表单
+            document.getElementById('modal-personnel-no').value = '';
+            document.getElementById('modal-personnel-name').value = '';
+            document.getElementById('modal-personnel-dept').selectedIndex = 0;
+            document.getElementById('modal-personnel-type').selectedIndex = 0;
+            
+            // 刷新人员列表和报表预览
+            renderPersonnel();
+            renderReportPreview();
+            
+            closeModal('modal-personnel');
+            alert('人员添加成功！\n工号：' + empNo + '\n姓名：' + name + '\n部门：' + dept + '\n类型：' + (type === 'regular' ? '正式员工' : type === 'dispatch' ? '劳务派遣' : '外包'));
+        }
+
+        function filterRecords() {
+            const name = document.getElementById('record-name').value.trim();
+            const dept = document.getElementById('record-dept').value;
+            const date = document.getElementById('record-date').value;
+            const status = document.getElementById('record-status').value;
+            
+            let filtered = getFilteredRecords();
+            
+            if (name) {
+                filtered = filtered.filter(r => r.name.includes(name));
+            }
+            if (dept !== 'all') {
+                filtered = filtered.filter(r => r.dept === dept);
+            }
+            if (date) {
+                filtered = filtered.filter(r => r.date.startsWith(date.substring(0, 7)));
+            }
+            if (status !== 'all') {
+                filtered = filtered.filter(r => r.status === status);
+            }
+            
+            const tbody = document.getElementById('records-table');
+            tbody.innerHTML = filtered.map(r => `
+                <tr>
+                    <td>${r.name}</td>
+                    <td>${r.dept}</td>
+                    <td>${r.workstation || '-'}</td>
+                    <td>${r.date}</td>
+                    <td>${r.checkin || '-'}</td>
+                    <td>${r.checkout || '-'}</td>
+                    <td><span class="tag tag-${r.status}">${r.status === 'normal' ? '正常' : r.status === 'late' ? '迟到' : '缺勤'}</span></td>
+                    <td>${r.location}</td>
+                    <td>${r.source}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="9" style="text-align: center; color: #999;">暂无数据</td></tr>';
+        }
+
+        function showAddRecordModal() {
+            const select = document.getElementById('record-employee');
+            let personnelList = mockPersonnel;
+            
+            if (currentRole === 'dept_admin') {
+                personnelList = mockPersonnel.filter(p => p.dept === '研发部');
+            } else if (currentRole === 'hr') {
+                personnelList = mockPersonnel.filter(p => p.type === 'regular');
+            }
+            
+            select.innerHTML = personnelList.map(p => 
+                `<option value="${p.empNo}">${p.name} (${p.empNo})</option>`
+            ).join('');
+            
+            document.getElementById('record-add-date').value = '2026-07-09';
+            document.getElementById('record-add-checkin').value = '09:00';
+            document.getElementById('record-add-checkout').value = '18:00';
+            document.getElementById('record-add-location').value = '上海浦东新区';
+            document.getElementById('record-add-source').value = '手动录入';
+            
+            document.getElementById('modal-add-record').classList.add('active');
+        }
+
+        function addManualRecord() {
+            const empNo = document.getElementById('record-employee').value;
+            const date = document.getElementById('record-add-date').value;
+            const checkin = document.getElementById('record-add-checkin').value;
+            const checkout = document.getElementById('record-add-checkout').value;
+            const location = document.getElementById('record-add-location').value || '-';
+            const source = document.getElementById('record-add-source').value;
+            
+            const employee = mockPersonnel.find(p => p.empNo === empNo);
+            if (!employee) {
+                alert('请选择员工');
+                return;
+            }
+            if (!date) {
+                alert('请选择日期');
+                return;
+            }
+            
+            let status = 'normal';
+            if (!checkin && !checkout) {
+                status = 'absent';
+            } else if (checkin && checkin > '09:00') {
+                status = 'late';
+            }
+            
+            const newRecord = {
+                empNo: empNo,
+                name: employee.name,
+                dept: employee.dept,
+                workstation: employeeWorkstations[empNo] || '-',
+                date: date,
+                checkin: checkin || '',
+                checkout: checkout || '',
+                status: status,
+                location: location,
+                source: source
+            };
+            
+            mockRecords.unshift(newRecord);
+            renderRecords();
+            closeModal('modal-add-record');
+            alert('考勤记录添加成功！\n姓名：' + employee.name + '\n日期：' + date + '\n状态：' + (status === 'normal' ? '正常' : status === 'late' ? '迟到' : '缺勤'));
+        }
+
+        function exportRecords() {
+            const name = document.getElementById('record-name').value.trim();
+            const dept = document.getElementById('record-dept').value;
+            const date = document.getElementById('record-date').value;
+            const status = document.getElementById('record-status').value;
+            
+            let filtered = getFilteredRecords();
+            
+            if (name) {
+                filtered = filtered.filter(r => r.name.includes(name));
+            }
+            if (dept !== 'all') {
+                filtered = filtered.filter(r => r.dept === dept);
+            }
+            if (date) {
+                filtered = filtered.filter(r => r.date.startsWith(date.substring(0, 7)));
+            }
+            if (status !== 'all') {
+                filtered = filtered.filter(r => r.status === status);
+            }
+            
+            let csv = '姓名,所属部门,工位,日期,上班时间,下班时间,状态,打卡地点,来源\n';
+            filtered.forEach(r => {
+                const statusText = r.status === 'normal' ? '正常' : r.status === 'late' ? '迟到' : '缺勤';
+                csv += `${r.name},${r.dept},${r.workstation || '-'},${r.date},${r.checkin || '-'},${r.checkout || '-'},${statusText},${r.location},${r.source}\n`;
+            });
+            
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', '考勤记录_' + (date ? date.substring(0, 7) : '全部') + '.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('考勤记录导出成功！\n共导出 ' + filtered.length + ' 条记录');
+        }
+
+        function filterPersonnel() {
+            const type = document.getElementById('personnel-type').value;
+            const dept = document.getElementById('personnel-dept').value;
+            
+            let data = [...mockPersonnel];
+            
+            // 角色权限过滤
+            if (currentRole === 'employee') {
+                data = [];
+            } else if (currentRole === 'hr') {
+                data = data.filter(p => p.type === 'regular');
+            }
+            
+            // 条件过滤
+            if (type !== 'all') data = data.filter(p => p.type === type);
+            if (dept !== 'all') {
+                const deptNames = { '1': '研发部', '2': '销售部', '3': '售后部' };
+                data = data.filter(p => p.dept === deptNames[dept]);
+            }
+            
+            const tbody = document.getElementById('personnel-table');
+            tbody.innerHTML = data.map((p, idx) => {
+                const originalIndex = mockPersonnel.findIndex(mp => mp.empNo === p.empNo);
+                return `
+                <tr>
+                    <td>${p.empNo}</td>
+                    <td>${p.name}</td>
+                    <td>${p.dept}</td>
+                    <td><span class="tag tag-${p.type}">${p.type === 'regular' ? '正式员工' : p.type === 'dispatch' ? '劳务派遣' : '外包'}</span></td>
+                    <td><span class="badge-success">在职</span></td>
+                    <td>
+                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px; margin-right: 4px;" onclick="showPersonnelDetail(${originalIndex})">详情</button>
+                        <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="removePersonnel(${originalIndex})">删除</button>
+                    </td>
+                </tr>
+                `;
+            }).join('') || '<tr><td colspan="6" style="text-align: center; color: #999;">暂无符合条件的数据</td></tr>';
+            
+            alert('查询完成，共找到 ' + data.length + ' 条记录');
+        }
+
+        function exportReport() {
+            const reportType = document.getElementById('report-type').value;
+            const month = document.getElementById('report-month').value;
+            const dept = document.getElementById('report-dept').value;
+            
+            let csvContent = '';
+            let fileName = '';
+            let reportName = '';
+
+            if (reportType === 'leave-summary') {
+                reportName = '员工请假汇总表';
+                fileName = '员工请假汇总表_' + month + '.csv';
+                csvContent = exportLeaveSummary();
+            } else if (reportType === 'leave-detail') {
+                reportName = '员工请假明细表';
+                fileName = '员工请假明细表_' + month + '.csv';
+                csvContent = exportLeaveDetail();
+            } else if (reportType === 'attendance-month') {
+                reportName = '员工出勤情况月度报表';
+                fileName = '员工出勤情况月度报表_' + month + '.csv';
+                csvContent = exportAttendanceMonth(month);
+            } else if (reportType === 'attendance-year') {
+                reportName = '员工出勤情况年度汇总表';
+                fileName = '员工出勤情况年度汇总表_' + month.substring(0, 4) + '.csv';
+                csvContent = exportAttendanceYear(month.substring(0, 4));
+            } else if (reportType === 'group-attendance') {
+                reportName = '工作组考勤表';
+                fileName = '工作组考勤表_' + month + '.csv';
+                csvContent = exportGroupAttendance(month);
+            }
+            
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', fileName);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('报表导出成功！\n' +
+                  '━━━━━━━━━━━━━━━━━━\n' +
+                  '报表类型：' + reportName + '\n' +
+                  '月份：' + month + '\n' +
+                  '文件名：' + fileName);
+        }
+
+        function exportLeaveSummary() {
+            let csv = '员工请假汇总表\n';
+            csv += '单位名称：\n';
+            csv += '单位名称：\n';
+            csv += '序号,姓名,职工编号,职位名称,请假类别,请假起止时间,请假天数,备注\n';
+            
+            const approvedLeaves = mockLeaves.filter(l => l.status === 'approved');
+            approvedLeaves.forEach((leave, index) => {
+                const position = employeePositions[leave.empNo] || 'xxx';
+                const startTimeText = leave.startTime === 'am' ? '上午' : '下午';
+                const endTimeText = leave.endTime === 'am' ? '上午' : '下午';
+                const timeRange = leave.startDate + '-' + leave.endDate;
+                csv += `${index + 1},${leave.applicant},${leave.empNo},${position},${leave.typeName},${timeRange},${leave.days},${leave.reason}\n`;
+            });
+            
+            return csv;
+        }
+
+        function exportLeaveDetail() {
+            let csv = '员工请假明细表\n';
+            csv += '单位名称：\n';
+            csv += '单位名称：\n';
+            csv += '序号,姓名,职工编号,职位名称,请假类别,请假起止时间,请假天数,备注\n';
+            
+            const approvedLeaves = mockLeaves.filter(l => l.status === 'approved');
+            let seq = 1;
+            approvedLeaves.forEach(leave => {
+                const position = employeePositions[leave.empNo] || 'xxx';
+                const startTimeText = leave.startTime === 'am' ? '上午' : '下午';
+                const endTimeText = leave.endTime === 'am' ? '上午' : '下午';
+                const timeRange = leave.startDate + '-' + leave.endDate;
+                
+                for (let i = 0; i < Math.ceil(leave.days); i++) {
+                    csv += `${seq},${leave.applicant},${leave.empNo},${position},${leave.typeName},${timeRange},${leave.days},${leave.reason}\n`;
+                    seq++;
+                }
+            });
+            
+            return csv;
+        }
+
+        function exportAttendanceMonth(month) {
+            const data = monthlyAttendanceData[month] || monthlyAttendanceData['2026-07'];
+            const year = month.substring(0, 4);
+            
+            let csv = '员工出勤情况月度报表\n';
+            csv += '填报单位：\t\t\t\t\t\t\t\t年度：' + year + '\n\n';
+            
+            csv += '月度,月末在册人员,制度总工作日,缺勤天数（人）,,,,,,,,,,,,,,合计,出勤天数,,,,,,,,,\n';
+            csv += ',人数,天数,病假,事假,探亲假,工伤假,婚假,丧假,产假,护理假,计生假,旷工,产假留休,年休假,育儿假,独子护理假,息工,,,工作日,休息日,节假日,当月出差人员,助勤/借调/派入/返聘,合计出勤天数,出勤率,备注\n';
+            csv += '\n';
+            
+            const monthName = month.substring(5) + '月份';
+            csv += `${monthName},${data.totalEmployees},${data.regularWorkdays * data.totalEmployees},${data.sickLeave},${data.personalLeave},0,${data.industrialInjury},${data.marriageLeave},${data.bereavementLeave},${data.maternityLeave},${data.nursingLeave},${data.casualLeave},0,0,${data.annualLeave},${data.childCareLeave},${data.sickChildCareLeave},${data.restDays},${data.totalAbsent},${data.workDays},${data.restDaysActual},${data.holidays},${data.businessTrip},0,${data.totalAttendance},${data.attendanceRate},\n`;
+            
+            csv += '\n说明：\n';
+            csv += '1. 月末在册人员是指月末组织关系在本单位正式员工，不含助勤、借调、派入、返聘、岗前实习生。\n';
+            csv += '2. 出勤率=月末在册人员工作日实际出勤总天数/月末在册人员当月制度工作日应出勤总天数。\n';
+            csv += '3. 每月5日前提报上月员工出勤情况月报及月报明细表纸质签字版。\n';
+            csv += '\n单位领导：\t\t\t\t\t制表：\n';
+            
+            return csv;
+        }
+
+        function exportAttendanceYear(year) {
+            let csv = '员工出勤情况年度汇总表\n';
+            csv += '填报单位：\t\t\t\t\t\t\t\t年度：' + year + '\n\n';
+            
+            csv += '月度,月末在册人员,制度工作日,法定休息日,法定节假日,缺勤天数（人）,,,,,,,,,,,,,,合计,出勤天数,,,,,,,,,\n';
+            csv += ',人数,天数,,,,病假,事假,探亲假,工伤假,婚假,丧假,产假,护理假,计生假,旷工,产假留休,年休假,育儿假,独子护理假,息工,,,工作日,休息日,节假日,当月出差人员,合计出勤天数,出勤率,备注\n';
+            csv += '\n';
+            
+            annualAttendanceData.forEach(item => {
+                csv += `${item.month},${item.employees},${item.workdays},${item.workdays * item.employees - item.workdays * item.employees},${item.holidays},${item.sickLeave},${item.personalLeave},0,0,0,0,0,0,0,0,0,${item.annualLeave},0,0,0,${item.totalAbsent},${item.workdays},${Math.round((22 - item.workdays) * item.employees / item.employees)},${item.holidays},0,${item.totalAttendance},${item.attendanceRate},\n`;
+            });
+            
+            csv += '\n单位领导：\t\t\t\t\t制表：\n';
+            
+            return csv;
+        }
+
+        function exportGroupAttendance(month) {
+            const year = month.substring(0, 4);
+            const monthNum = parseInt(month.substring(5));
+            
+            let csv = '工作组考勤表\n';
+            csv += '工作组名称：\t\t\t\t\t\t\t\t' + year + '年' + monthNum + '月\n\n';
+            
+            csv += '序号,姓名,个人签字,项目,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,全月累计,,,,,,,,,,,,,,,,\n';
+            csv += ',,,,,,探,疗,疗,加班,助,勤,年,休,计,生,婚,丧,病,差,探,疗,休,假,孕,假,产,假,护,理,假,探,亲,假,病,假,事,假,工,伤,假,婚,假,丧,假,产,假,护,理,假,计,生,假,旷,工,年,休,假,育,儿,假,独,子,护,理,假,息,工,,,,,\n';
+            csv += '\n';
+            
+            groupAttendanceData.forEach((person, index) => {
+                const totals = person.totals;
+                csv += `${index + 1},${person.name},,${person.project},${person.days.join(',')},${totals.sick},${totals.personal},${totals.bereavement},${totals.marriage},${totals.maternity},${totals.paternity},${totals.nursing},${totals.overtime},${totals.seconded},${totals.annual},${totals.childCare},${totals.sickChildCare},${totals.casual},${totals.business},,\n`;
+            });
+            
+            return csv;
+        }
+
+        function renderReportPreview() {
+            const tbody = document.getElementById('report-preview');
+            const thead = document.getElementById('report-preview-header');
+            const reportType = document.getElementById('report-type').value;
+            
+            if (reportType === 'leave-summary' || reportType === 'leave-detail') {
+                thead.innerHTML = '<tr><th>序号</th><th>姓名</th><th>职工编号</th><th>职位名称</th><th>请假类别</th><th>时间</th><th>天数</th></tr>';
+                const approvedLeaves = mockLeaves.filter(l => l.status === 'approved');
+                tbody.innerHTML = approvedLeaves.map((l, idx) => `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${l.applicant}</td>
+                        <td>${l.empNo}</td>
+                        <td>${employeePositions[l.empNo] || 'xxx'}</td>
+                        <td>${l.typeName}</td>
+                        <td>${l.startDate}~${l.endDate}</td>
+                        <td>${l.days}天</td>
+                    </tr>
+                `).join('') || '<tr><td colspan="7" style="text-align: center; color: #999;">暂无数据</td></tr>';
+            } else if (reportType === 'attendance-month') {
+                thead.innerHTML = '<tr><th>项目</th><th>数值</th><th>项目</th><th>数值</th><th>项目</th><th>数值</th></tr>';
+                const month = document.getElementById('report-month').value;
+                const data = monthlyAttendanceData[month] || monthlyAttendanceData['2026-07'];
+                tbody.innerHTML = `
+                    <tr><td>月末在册人员</td><td>${data.totalEmployees}人</td><td>制度总工作日</td><td>${data.regularWorkdays}天</td><td>出勤率</td><td>${data.attendanceRate}</td></tr>
+                    <tr><td>病假</td><td>${data.sickLeave}</td><td>事假</td><td>${data.personalLeave}</td><td>年假</td><td>${data.annualLeave}</td></tr>
+                    <tr><td>合计出勤</td><td>${data.totalAttendance}天</td><td>出差人员</td><td>${data.businessTrip}人</td><td>节假日</td><td>${data.holidays}天</td></tr>
+                `;
+            } else if (reportType === 'attendance-year') {
+                thead.innerHTML = '<tr><th>月份</th><th>在册人数</th><th>工作日</th><th>出勤天数</th><th>出勤率</th><th>备注</th></tr>';
+                const year = document.getElementById('report-month').value.substring(0, 4);
+                tbody.innerHTML = annualAttendanceData.map(item => `
+                    <tr>
+                        <td>${item.month}</td>
+                        <td>${item.employees}人</td>
+                        <td>${item.workdays}天</td>
+                        <td>${item.totalAttendance}</td>
+                        <td>${item.attendanceRate}</td>
+                        <td>-</td>
+                    </tr>
+                `).join('');
+            } else if (reportType === 'group-attendance') {
+                thead.innerHTML = '<tr><th>序号</th><th>姓名</th><th>职工编号</th><th>工作组</th><th>项目</th><th>休假统计</th></tr>';
+                tbody.innerHTML = groupAttendanceData.map((p, idx) => `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${p.name}</td>
+                        <td>${p.empNo}</td>
+                        <td>${p.group}</td>
+                        <td>${p.project}</td>
+                        <td>年假${p.totals.annual}天 · 出差${p.totals.business}天</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 绑定报表过滤条件变化事件
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterCheckbox = document.getElementById('report-filter-outsource');
+            const reportDept = document.getElementById('report-dept');
+            const reportType = document.getElementById('report-type');
+            if (filterCheckbox) filterCheckbox.addEventListener('change', renderReportPreview);
+            if (reportDept) reportDept.addEventListener('change', renderReportPreview);
+            if (reportType) reportType.addEventListener('change', renderReportPreview);
+        });
+
+        function changePage(page) {
+            renderRecords();
+        }
+
+        const leaveTypeNames = {
+            personal: '事假',
+            sick: '病假',
+            annual: '年假',
+            marriage: '婚假',
+            maternity: '产假',
+            bereavement: '丧假',
+            other: '其他'
+        };
+
+        const leaveStatusNames = {
+            pending: '审批中',
+            approved: '已通过',
+            rejected: '已拒绝'
+        };
+
+        const holidays2026 = {
+            '2026-01-01': '元旦',
+            '2026-01-02': '元旦',
+            '2026-01-03': '元旦',
+            '2026-02-16': '春节',
+            '2026-02-17': '春节',
+            '2026-02-18': '春节',
+            '2026-02-19': '春节',
+            '2026-02-20': '春节',
+            '2026-02-21': '春节',
+            '2026-02-22': '春节',
+            '2026-04-04': '清明节',
+            '2026-04-05': '清明节',
+            '2026-04-06': '清明节',
+            '2026-05-01': '劳动节',
+            '2026-05-02': '劳动节',
+            '2026-05-03': '劳动节',
+            '2026-05-04': '劳动节',
+            '2026-05-05': '劳动节',
+            '2026-06-19': '端午节',
+            '2026-06-20': '端午节',
+            '2026-06-21': '端午节',
+            '2026-10-01': '国庆节',
+            '2026-10-02': '国庆节',
+            '2026-10-03': '国庆节',
+            '2026-10-04': '国庆节',
+            '2026-10-05': '国庆节',
+            '2026-10-06': '国庆节',
+            '2026-10-07': '国庆节',
+        };
+
+        const workdays2026 = {
+            '2026-02-14': '春节调休',
+            '2026-02-15': '春节调休',
+            '2026-04-26': '劳动节调休',
+            '2026-09-27': '国庆节调休',
+            '2026-10-10': '国庆节调休',
+        };
+
+        function isWorkday(dateStr) {
+            if (workdays2026[dateStr]) return true;
+            if (holidays2026[dateStr]) return false;
+            const date = new Date(dateStr);
+            const day = date.getDay();
+            return day !== 0 && day !== 6;
+        }
+
+        function calcLeaveDays() {
+            const startDate = document.getElementById('leave-start-date').value;
+            const endDate = document.getElementById('leave-end-date').value;
+            const startTime = document.getElementById('leave-start-time').value;
+            const endTime = document.getElementById('leave-end-time').value;
+
+            if (!startDate || !endDate) return;
+
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+
+            if (end < start) {
+                alert('结束日期不能早于开始日期');
+                return;
+            }
+
+            let workDays = 0;
+            const loopDate = new Date(start);
+            while (loopDate <= end) {
+                const dateStr = loopDate.toISOString().split('T')[0];
+                if (isWorkday(dateStr)) {
+                    workDays++;
+                }
+                loopDate.setDate(loopDate.getDate() + 1);
+            }
+
+            let days = workDays;
+
+            if (startTime === 'pm' && isWorkday(startDate)) days -= 0.5;
+            if (endTime === 'am' && isWorkday(endDate)) days -= 0.5;
+
+            if (days <= 0) days = 0.5;
+
+            document.getElementById('leave-days').value = days;
+        }
+
+        function submitLeave() {
+            const type = document.getElementById('leave-type').value;
+            const typeName = leaveTypeNames[type];
+            const startDate = document.getElementById('leave-start-date').value;
+            const startTime = document.getElementById('leave-start-time').value;
+            const endDate = document.getElementById('leave-end-date').value;
+            const endTime = document.getElementById('leave-end-time').value;
+            const days = parseFloat(document.getElementById('leave-days').value);
+            const reason = document.getElementById('leave-reason').value.trim();
+            const approver = document.getElementById('leave-approver').options[document.getElementById('leave-approver').selectedIndex].text;
+
+            if (!startDate || !endDate) {
+                alert('请选择请假日期');
+                return;
+            }
+
+            if (!reason) {
+                alert('请填写请假事由');
+                return;
+            }
+
+            if (days <= 0) {
+                alert('请假天数必须大于0');
+                return;
+            }
+
+            const currentUser = mockPersonnel[0];
+
+            const newLeave = {
+                id: Date.now(),
+                applicant: currentUser.name,
+                empNo: currentUser.empNo,
+                dept: currentUser.dept,
+                type,
+                typeName,
+                startDate,
+                startTime,
+                endDate,
+                endTime,
+                days,
+                reason,
+                status: 'pending',
+                approver: approver.split(' - ')[1] || approver,
+                comment: ''
+            };
+
+            mockLeaves.unshift(newLeave);
+            renderLeaveRecords();
+
+            document.getElementById('leave-start-date').value = '';
+            document.getElementById('leave-end-date').value = '';
+            document.getElementById('leave-days').value = '1';
+            document.getElementById('leave-reason').value = '';
+
+            alert('请假申请已提交！\n' +
+                  '━━━━━━━━━━━━━━━━━━\n' +
+                  '请假类型：' + typeName + '\n' +
+                  '请假时间：' + startDate + ' ' + (startTime === 'am' ? '上午' : '下午') + ' ~ ' + endDate + ' ' + (endTime === 'am' ? '上午' : '下午') + '\n' +
+                  '请假天数：' + days + ' 天\n' +
+                  '审批人：' + approver + '\n' +
+                  '状态：等待审批');
+        }
+
+        function renderLeaveRecords() {
+            const tbody = document.getElementById('leave-record-table');
+            if (!tbody) return;
+
+            let data = [...mockLeaves];
+
+            if (currentRole === 'employee') {
+                const currentUser = mockPersonnel[0];
+                data = data.filter(l => l.empNo === currentUser.empNo);
+            } else if (currentRole === 'dept_admin') {
+                const currentUser = mockPersonnel[0];
+                data = data.filter(l => l.empNo === currentUser.empNo);
+            }
+
+            const statusFilter = document.getElementById('leave-record-status');
+            const typeFilter = document.getElementById('leave-record-type');
+
+            if (statusFilter && statusFilter.value !== 'all') {
+                data = data.filter(l => l.status === statusFilter.value);
+            }
+            if (typeFilter && typeFilter.value !== 'all') {
+                data = data.filter(l => l.type === typeFilter.value);
+            }
+
+            tbody.innerHTML = data.map(l => {
+                const statusClass = l.status === 'approved' ? 'badge-success' : l.status === 'rejected' ? 'badge-danger' : 'badge-warning';
+                const startTimeText = l.startTime === 'am' ? '上午' : '下午';
+                const endTimeText = l.endTime === 'am' ? '上午' : '下午';
+                return `
+                <tr>
+                    <td>${l.typeName}</td>
+                    <td>${l.startDate} ${startTimeText}</td>
+                    <td>${l.endDate} ${endTimeText}</td>
+                    <td>${l.days} 天</td>
+                    <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${l.reason}">${l.reason}</td>
+                    <td><span class="${statusClass}">${leaveStatusNames[l.status]}</span></td>
+                    <td>${l.approver || '-'}</td>
+                    <td style="max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${l.comment || '-'}">${l.comment || '-'}</td>
+                </tr>
+                `;
+            }).join('') || '<tr><td colspan="8" style="text-align: center; color: #999;">暂无请假记录</td></tr>';
+
+            renderLeaveApprovals();
+        }
+
+        function filterLeaveRecords() {
+            renderLeaveRecords();
+        }
+
+        function renderLeaveApprovals() {
+            const tbody = document.getElementById('leave-approval-table');
+            if (!tbody) return;
+
+            let data = mockLeaves.filter(l => l.status === 'pending');
+
+            const statusFilter = document.getElementById('leave-approval-status');
+            if (statusFilter && statusFilter.value !== 'pending') {
+                if (statusFilter.value === 'all') {
+                    data = [...mockLeaves];
+                } else {
+                    data = mockLeaves.filter(l => l.status === statusFilter.value);
+                }
+            }
+
+            tbody.innerHTML = data.map(l => {
+                const statusClass = l.status === 'approved' ? 'badge-success' : l.status === 'rejected' ? 'badge-danger' : 'badge-warning';
+                const startTimeText = l.startTime === 'am' ? '上午' : '下午';
+                const endTimeText = l.endTime === 'am' ? '上午' : '下午';
+                const timeText = l.startDate + ' ' + startTimeText + ' ~ ' + l.endDate + ' ' + endTimeText;
+                const actionBtn = l.status === 'pending' ?
+                    `<button class="btn btn-primary" style="padding: 4px 8px; font-size: 12px;" onclick="openLeaveApprovalModal(${l.id})">审批</button>` :
+                    `<button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="viewLeaveDetail(${l.id})">查看</button>`;
+                return `
+                <tr>
+                    <td>${l.applicant}</td>
+                    <td>${l.dept}</td>
+                    <td>${l.typeName}</td>
+                    <td>${timeText}</td>
+                    <td>${l.days} 天</td>
+                    <td><span class="${statusClass}">${leaveStatusNames[l.status]}</span></td>
+                    <td>${actionBtn}</td>
+                </tr>
+                `;
+            }).join('') || '<tr><td colspan="7" style="text-align: center; color: #999;">暂无待审批请假</td></tr>';
+        }
+
+        function filterLeaveApprovals() {
+            renderLeaveApprovals();
+        }
+
+        function openLeaveApprovalModal(leaveId) {
+            const leave = mockLeaves.find(l => l.id === leaveId);
+            if (!leave) return;
+
+            currentApprovalLeaveId = leaveId;
+
+            const startTimeText = leave.startTime === 'am' ? '上午' : '下午';
+            const endTimeText = leave.endTime === 'am' ? '上午' : '下午';
+
+            document.getElementById('approval-applicant').value = leave.applicant + '（' + leave.empNo + '）';
+            document.getElementById('approval-dept').value = leave.dept;
+            document.getElementById('approval-type').value = leave.typeName;
+            document.getElementById('approval-time').value = leave.startDate + ' ' + startTimeText + ' ~ ' + leave.endDate + ' ' + endTimeText;
+            document.getElementById('approval-days').value = leave.days + ' 天';
+            document.getElementById('approval-reason').value = leave.reason;
+            document.getElementById('approval-comment').value = '';
+
+            document.getElementById('leave-approval-modal').classList.add('active');
+        }
+
+        function viewLeaveDetail(leaveId) {
+            const leave = mockLeaves.find(l => l.id === leaveId);
+            if (!leave) return;
+
+            const startTimeText = leave.startTime === 'am' ? '上午' : '下午';
+            const endTimeText = leave.endTime === 'am' ? '上午' : '下午';
+
+            alert('请假详情\n' +
+                  '━━━━━━━━━━━━━━━━━━\n' +
+                  '申请人：' + leave.applicant + '（' + leave.empNo + '）\n' +
+                  '部门：' + leave.dept + '\n' +
+                  '请假类型：' + leave.typeName + '\n' +
+                  '请假时间：' + leave.startDate + ' ' + startTimeText + ' ~ ' + leave.endDate + ' ' + endTimeText + '\n' +
+                  '请假天数：' + leave.days + ' 天\n' +
+                  '请假事由：' + leave.reason + '\n' +
+                  '状态：' + leaveStatusNames[leave.status] + '\n' +
+                  '审批人：' + (leave.approver || '-') + '\n' +
+                  '审批意见：' + (leave.comment || '-'));
+        }
+
+        function closeLeaveApprovalModal() {
+            document.getElementById('leave-approval-modal').classList.remove('active');
+            currentApprovalLeaveId = null;
+        }
+
+        function approveLeave() {
+            if (!currentApprovalLeaveId) return;
+
+            const leave = mockLeaves.find(l => l.id === currentApprovalLeaveId);
+            if (!leave) return;
+
+            const comment = document.getElementById('approval-comment').value.trim();
+
+            leave.status = 'approved';
+            leave.comment = comment || '同意';
+
+            renderLeaveRecords();
+            closeLeaveApprovalModal();
+
+            alert('已通过请假申请！\n' +
+                  '申请人：' + leave.applicant + '\n' +
+                  '请假类型：' + leave.typeName + '\n' +
+                  '请假天数：' + leave.days + ' 天');
+        }
+
+        function rejectLeave() {
+            if (!currentApprovalLeaveId) return;
+
+            const leave = mockLeaves.find(l => l.id === currentApprovalLeaveId);
+            if (!leave) return;
+
+            const comment = document.getElementById('approval-comment').value.trim();
+
+            if (!comment) {
+                alert('请填写拒绝理由');
+                return;
+            }
+
+            leave.status = 'rejected';
+            leave.comment = comment;
+
+            renderLeaveRecords();
+            closeLeaveApprovalModal();
+
+            alert('已拒绝请假申请！\n' +
+                  '申请人：' + leave.applicant + '\n' +
+                  '请假类型：' + leave.typeName + '\n' +
+                  '拒绝理由：' + comment);
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        renderRecords();
+        renderPersonnel();
+        renderProjects();
+        renderTrips();
+        renderLeaveRecords();
+        renderReportPreview();
+        renderOfflineRecords();
+        renderSwaps();
+        updateStats();
+        updateTodayShiftDisplay();
+        applyRolePermissions();
+    </script>
+</body>
+</html>
